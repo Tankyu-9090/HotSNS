@@ -1,0 +1,124 @@
+import json
+import os
+import requests
+import time
+from datetime import datetime
+from flask import Flask, render_template, request, redirect, url_for, send_from_directory
+import urllib3
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+app = Flask(__name__)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_FILE = os.path.join(BASE_DIR, 'data.json')
+CITY_DATA_FILE = os.path.join(BASE_DIR, 'city_data.json')
+
+PREFECTURE_COORDINATES = {
+    "北海道": {"lat": 43.0642, "lon": 141.3469}, "青森県": {"lat": 40.8244, "lon": 140.7400},
+    "岩手県": {"lat": 39.7036, "lon": 141.1570}, "宮城県": {"lat": 38.2688, "lon": 140.8721},
+    "秋田県": {"lat": 39.7186, "lon": 140.1023}, "山形県": {"lat": 38.2404, "lon": 140.3636},
+    "福島県": {"lat": 37.7500, "lon": 140.4678}, "茨城県": {"lat": 36.3418, "lon": 140.4468},
+    "栃木県": {"lat": 36.5658, "lon": 139.8836}, "群馬県": {"lat": 36.3911, "lon": 139.0608},
+    "埼玉県": {"lat": 35.8569, "lon": 139.6489}, "千葉県": {"lat": 35.6047, "lon": 140.1233},
+    "東京都": {"lat": 35.6895, "lon": 139.6917}, "神奈川県": {"lat": 35.4478, "lon": 139.6425},
+    "新潟県": {"lat": 37.9024, "lon": 139.0232}, "富山県": {"lat": 36.6953, "lon": 137.2113},
+    "石川県": {"lat": 36.5947, "lon": 136.6256}, "福井県": {"lat": 36.0652, "lon": 136.2219},
+    "山梨県": {"lat": 35.6639, "lon": 138.5683}, "長野県": {"lat": 36.6513, "lon": 138.1810},
+    "岐阜県": {"lat": 35.3912, "lon": 136.7223}, "静岡県": {"lat": 34.9769, "lon": 138.3831},
+    "愛知県": {"lat": 35.1802, "lon": 136.9066}, "三重県": {"lat": 34.7303, "lon": 136.5086},
+    "滋賀県": {"lat": 35.0045, "lon": 135.8686}, "京都府": {"lat": 35.0210, "lon": 135.7556},
+    "大阪府": {"lat": 34.6863, "lon": 135.5200}, "兵庫県": {"lat": 34.6913, "lon": 135.1830},
+    "奈良県": {"lat": 34.6853, "lon": 135.8327}, "和歌山県": {"lat": 34.2260, "lon": 135.1675},
+    "鳥取県": {"lat": 35.5036, "lon": 134.2383}, "島根県": {"lat": 35.4723, "lon": 133.0505},
+    "岡山県": {"lat": 34.6618, "lon": 133.9350}, "広島県": {"lat": 34.3966, "lon": 132.4596},
+    "山口県": {"lat": 34.1861, "lon": 131.4705}, "徳島県": {"lat": 34.0657, "lon": 134.5593},
+    "香川県": {"lat": 34.3401, "lon": 134.0434}, "愛媛県": {"lat": 33.8416, "lon": 132.7657},
+    "高知県": {"lat": 33.5597, "lon": 133.5311}, "福岡県": {"lat": 33.6064, "lon": 130.4180},
+    "佐賀県": {"lat": 33.2494, "lon": 130.2988}, "長崎県": {"lat": 32.7448, "lon": 129.8737},
+    "熊本県": {"lat": 32.7898, "lon": 130.7416}, "大分県": {"lat": 33.2382, "lon": 131.6126},
+    "宮崎県": {"lat": 31.9111, "lon": 131.4239}, "鹿児島県": {"lat": 31.5602, "lon": 130.5580},
+    "沖縄県": {"lat": 26.2124, "lon": 127.6809},
+}
+
+def load_json_file(filepath):
+    if not os.path.exists(filepath): return {}
+    with open(filepath, 'r', encoding='utf-8') as f:
+        try:
+            return json.load(f)
+        except:
+            return {}
+
+def load_posts():
+    data = load_json_file(DATA_FILE)
+    return data if isinstance(data, list) else []
+
+def save_posts(posts):
+    with open(DATA_FILE, 'w', encoding='utf-8') as f:
+        json.dump(posts, f, indent=4, ensure_ascii=False)
+
+def get_real_coordinates(prefecture, city):
+    url = "https://nominatim.openstreetmap.org/search"
+    headers = {'User-Agent': 'HotSNS-App/1.0', 'Accept-Language': 'ja'}
+    query = f"日本 {prefecture} {city}"
+    try:
+        # 投稿時の1.2秒遅延を解消
+        params = {'q': query, 'format': 'json', 'limit': 1, 'countrycodes': 'jp'}
+        response = requests.get(url, params=params, headers=headers, timeout=5)
+        data = response.json()
+        if data:
+            return {"lat": float(data[0]['lat']), "lon": float(data[0]['lon'])}
+    except Exception as e:
+        print(f"Geocoding Error: {e}")
+    return PREFECTURE_COORDINATES.get(prefecture, {"lat": 35.6895, "lon": 139.6917})
+
+@app.route('/favicon.ico')
+def favicon():
+    return send_from_directory(os.path.join(app.root_path, 'static'),
+                               'favicon.ico', mimetype='image/vnd.microsoft.icon')
+
+@app.route('/')
+def index():
+    posts = load_posts()
+    city_data = load_json_file(CITY_DATA_FILE)
+    prefectures = list(PREFECTURE_COORDINATES.keys())
+    return render_template('index.html', 
+                           posts=posts, 
+                           prefectures=prefectures,
+                           prefecture_city_data_json=json.dumps(city_data, ensure_ascii=False),
+                           posts_json=json.dumps(posts, ensure_ascii=False))
+
+@app.route('/post', methods=['POST'])
+def add_post():
+    prefecture = request.form.get('prefecture')
+    city = request.form.get('city')
+    detail_address = request.form.get('address_detail')
+    heat = request.form.get('heat')
+    
+    if not all([prefecture, city, heat]):
+        return "場所と暑さは必須項目です", 400
+    
+    coords = get_real_coordinates(prefecture, city)
+    
+    new_post = {
+        'id': int(time.time() * 1000),
+        'location': f"{prefecture} {city} {detail_address}".strip(),
+        'heat': heat,
+        # "%m月%d日 %H時%M分" から "%Y年%m月%d日 %H時%M分" に変更
+        'time': datetime.now().strftime("%Y年%m月%d日 %H時%M分"),
+        'lat': coords['lat'],
+        'lon': coords['lon']
+    }
+    
+    posts = load_posts()
+    posts.insert(0, new_post)
+    save_posts(posts)
+    return redirect(url_for('index'))
+
+@app.route('/delete/<int:post_id>', methods=['POST'])
+def delete_post(post_id):
+    posts = load_posts()
+    new_posts = [p for p in posts if p.get('id') != post_id]
+    save_posts(new_posts)
+    return redirect(url_for('index'))
+
+if __name__ == '__main__':
+    app.run(debug=True)
