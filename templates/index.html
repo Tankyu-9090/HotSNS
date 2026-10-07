@@ -3,8 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>HotSNS - 暑さ共有マップ</title>
     <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
     <!-- Leaflet & MarkerCluster CSS / JS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -75,7 +79,7 @@
         
         .container { 
             width: 92%; 
-            max-width: 640px; 
+            max-width: 860px; 
             margin: 80px auto 0 auto; 
         }
         
@@ -107,7 +111,8 @@
         .city-temp { font-size: 14px; font-weight: 800; color: var(--text-main); margin: 4px 0 0 0; }
         
         .tabs { 
-            display: flex; 
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             margin-bottom: 20px; 
             background: #e2e8f0; 
             padding: 4px; 
@@ -126,7 +131,7 @@
             color: var(--text-sub); 
             font-weight: 700; 
             transition: all 0.2s ease; 
-            white-space: nowrap;
+            min-width: 0;
         }
         .tab-button.active { 
             background: var(--card-bg); 
@@ -135,7 +140,7 @@
         }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
-        
+
         .card { 
             background: var(--card-bg); 
             padding: 24px; 
@@ -148,9 +153,29 @@
         #map { 
             height: 480px; 
             width: 100%; 
+            position: relative;
             border-radius: var(--radius-lg); 
             border: 1px solid var(--border-color); 
             box-shadow: var(--shadow-md); 
+        }
+
+        .map-status {
+            position: absolute;
+            z-index: 1000;
+            top: 12px;
+            left: 12px;
+            max-width: calc(100% - 24px);
+            padding: 9px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--card-bg);
+            color: var(--text-main);
+            font-size: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .leaflet-control-attribution {
+            font-size: 11px !important;
         }
         
         .gps-btn { 
@@ -337,6 +362,223 @@
             color: white;
             box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
         }
+
+        @media (max-width: 420px) {
+            .tab-button { font-size: 11px; padding: 10px 2px; }
+        }
+
+        :root {
+            --primary-color: #176b5b;
+            --primary-gradient: linear-gradient(135deg, #278b72, #176b5b);
+            --accent-color: #d95738;
+            --bg-color: #f2f5f1;
+            --card-bg: #ffffff;
+            --text-main: #1d2e28;
+            --text-sub: #6c7b74;
+            --border-color: #dce5de;
+            --radius-lg: 8px;
+            --radius-md: 6px;
+            --shadow-sm: 0 1px 2px rgba(24, 49, 39, 0.05);
+            --shadow-md: 0 8px 24px rgba(24, 49, 39, 0.07);
+        }
+
+        body {
+            font-family: "DM Sans", "Noto Sans JP", sans-serif;
+            background: radial-gradient(ellipse at 12% 0%, rgba(221, 237, 225, 0.8), transparent 36%), var(--bg-color);
+            padding-bottom: 48px;
+        }
+
+        header {
+            padding: 12px 20px;
+            background: rgba(250, 252, 249, 0.92);
+            font-size: 15px;
+            letter-spacing: 0;
+        }
+
+        .header-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 7px;
+            background: #176b5b;
+            font-size: 15px;
+        }
+
+        .container {
+            width: min(100% - 40px, 1040px);
+            margin: 78px auto 0;
+        }
+
+        .weather-panel {
+            display: grid;
+            grid-template-columns: minmax(190px, 0.8fr) minmax(0, 1.7fr);
+            align-items: center;
+            gap: 24px;
+            padding: 22px 24px;
+            color: #f7fbf7;
+            background: #173f36;
+            border: 0;
+            border-radius: 8px;
+            box-shadow: 0 12px 28px rgba(23, 63, 54, 0.12);
+        }
+
+        .main-weather {
+            padding: 0;
+            border: 0;
+            text-align: left;
+        }
+
+        .main-weather h3 { color: #b9d2c7 !important; }
+        .temp-value { color: #ffbd70; font-size: 52px; line-height: 1.08; }
+        .temp-unit { color: #d6e6de; font-size: 18px; }
+        .weather-loc { color: #f7fbf7; }
+
+        .cities-weather {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 8px;
+            margin: 0;
+        }
+
+        .city-card {
+            padding: 12px 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+        }
+
+        .city-card:hover { background: rgba(255, 255, 255, 0.13); }
+        .city-name { color: #b9d2c7; }
+        .city-temp { color: #fff; }
+
+        .tabs {
+            gap: 4px;
+            padding: 4px;
+            background: #e5ebe5;
+            border: 1px solid #dce5de;
+            border-radius: 8px;
+        }
+
+        .tab-button {
+            min-height: 40px;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+
+        .tab-button.active {
+            color: #fff;
+            background: #176b5b;
+            box-shadow: 0 2px 5px rgba(23, 63, 54, 0.18);
+        }
+
+        .card {
+            padding: 22px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(24, 49, 39, 0.04);
+        }
+
+        #map {
+            height: min(62vh, 580px);
+            min-height: 380px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(24, 49, 39, 0.07);
+        }
+
+        .gps-btn {
+            color: #176b5b;
+            background: #edf5ef;
+            border-color: #d7e8db;
+            border-radius: 6px;
+        }
+
+        .gps-btn:hover { background: #e2efe5; }
+
+        input, select {
+            border-radius: 6px;
+            background: #fbfcfa;
+        }
+
+        input:focus, select:focus {
+            border-color: #4a9a7f;
+            box-shadow: 0 0 0 3px rgba(74, 154, 127, 0.14);
+        }
+
+        .main-submit {
+            background: #d95738;
+            border-radius: 6px;
+            box-shadow: 0 4px 10px rgba(217, 87, 56, 0.2);
+        }
+
+        .main-submit:hover {
+            background: #c94a2d;
+            box-shadow: 0 6px 14px rgba(217, 87, 56, 0.24);
+        }
+
+        .timeline-controls {
+            padding: 14px 16px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(24, 49, 39, 0.04);
+        }
+
+        .filter-select {
+            background: #f4f7f3;
+            border-color: #e5ebe5;
+            border-radius: 6px;
+        }
+
+        .sns-post {
+            padding: 18px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(24, 49, 39, 0.04);
+        }
+
+        .sns-avatar { background: linear-gradient(135deg, #8db6a0, #527f6b); }
+        .location-tag { color: #176b5b; background: #e8f2ea; border-radius: 5px; }
+        .heat-badge { background: #fff1e6; border-radius: 5px; }
+        .section-title { font-size: 15px; }
+        .info-box { background: #f1f6f1; border-radius: 6px; }
+
+        .load-more-btn {
+            border-color: #b7d4c4;
+            border-radius: 6px;
+            color: #176b5b;
+        }
+
+        .load-more-btn:hover { background: #176b5b; }
+
+        @keyframes content-enter {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .weather-panel, .tabs, .tab-content.active {
+            animation: content-enter 320ms ease-out both;
+        }
+
+        @media (max-width: 640px) {
+            .container { width: min(100% - 28px, 520px); margin-top: 72px; }
+            .weather-panel { grid-template-columns: 1fr; gap: 16px; padding: 18px; }
+            .main-weather { text-align: center; }
+            .cities-weather { gap: 5px; }
+            .city-card { padding: 9px 3px; }
+            .city-name { font-size: 10px; }
+            .city-temp { font-size: 12px; }
+            .card { padding: 18px; }
+            .controls-row { gap: 8px; }
+            .control-group { gap: 5px; }
+            .control-label { font-size: 11px; }
+            .filter-select { padding: 8px 5px; font-size: 11px; }
+        }
+
+        @media (max-width: 420px) {
+            .tab-button { font-size: 11px; padding: 9px 2px; }
+            .controls-row { align-items: stretch; }
+            .control-group { min-width: 0; }
+            .control-label { white-space: normal; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; }
+        }
     </style>
 </head>
 <body>
@@ -439,7 +681,9 @@
 
     <!-- 2. 暑さマップタブ -->
     <div id="map-tab" class="tab-content">
-        <div id="map"></div>
+        <div id="map" role="application" aria-label="投稿された暑さ情報の地図">
+            <div id="mapStatus" class="map-status" role="status" aria-live="polite" hidden></div>
+        </div>
     </div>
 
     <!-- 3. 設定タブ -->
@@ -628,21 +872,54 @@
         return "#3b82f6";
     }
 
+    function setMapStatus(message) {
+        const status = document.getElementById('mapStatus');
+        status.textContent = message;
+        status.hidden = !message;
+    }
+
     function initMap() {
-        if (map !== null) { map.remove(); }
-        map = L.map('map').setView([36.2048, 138.2529], 5);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
-        
-        const markers = L.markerClusterGroup();
-        MASTER_POSTS.forEach(post => {
-            if (post.lat && post.lon) {
-                const marker = L.circleMarker([post.lat, post.lon], {
-                    radius: 10, fillColor: getHeatColor(post.heat), color: "#fff", weight: 2, opacity: 1, fillOpacity: 0.8
-                }).bindPopup(`<b>${post.heat}</b><br>${post.location}`);
-                markers.addLayer(marker);
-            }
-        });
-        map.addLayer(markers);
+        if (map !== null) {
+            map.invalidateSize();
+            return;
+        }
+
+        if (!window.L) {
+            setMapStatus('地図ライブラリを読み込めません。通信状況を確認して再読み込みしてください。');
+            return;
+        }
+
+        try {
+            setMapStatus('地図を読み込み中…');
+            map = L.map('map').setView([36.2048, 138.2529], 5);
+            const tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+            }).addTo(map);
+            const tileTimeout = window.setTimeout(() => {
+                setMapStatus('地図タイルを読み込めません。通信状況をご確認ください。');
+            }, 10000);
+            tileLayer.once('tileload', () => {
+                window.clearTimeout(tileTimeout);
+                setMapStatus('');
+            });
+
+            const markers = typeof L.markerClusterGroup === 'function'
+                ? L.markerClusterGroup()
+                : L.featureGroup();
+            MASTER_POSTS.forEach(post => {
+                if (post.lat && post.lon) {
+                    const marker = L.circleMarker([post.lat, post.lon], {
+                        radius: 10, fillColor: getHeatColor(post.heat), color: "#fff", weight: 2, opacity: 1, fillOpacity: 0.8
+                    }).bindPopup(`<b>${post.heat}</b><br>${post.location}`);
+                    markers.addLayer(marker);
+                }
+            });
+            map.addLayer(markers);
+        } catch (error) {
+            console.error('Leaflet map initialization failed:', error);
+            setMapStatus('地図を初期化できませんでした。ページを再読み込みしてください。');
+        }
     }
 
     function openTab(tabName, elm) {
@@ -651,10 +928,7 @@
         document.getElementById(tabName).classList.add("active");
         elm.classList.add("active");
         if (tabName === 'map-tab') {
-            setTimeout(() => {
-                initMap();
-                map.invalidateSize(true);
-            }, 200);
+            window.setTimeout(initMap, 200);
         }
     }
 
