@@ -1051,7 +1051,10 @@
 
             const markers = typeof L.markerClusterGroup === 'function'
                 ? L.markerClusterGroup({
-                    maxClusterRadius: 44,
+                    maxClusterRadius: zoom => zoom <= 5 ? 28 : zoom <= 7 ? 36 : 44,
+                    spiderfyOnMaxZoom: true,
+                    spiderfyDistanceMultiplier: 1.4,
+                    showCoverageOnHover: false,
                     iconCreateFunction: cluster => {
                         const childMarkers = cluster.getAllChildMarkers();
                         const counts = new Map();
