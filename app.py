@@ -2,6 +2,8 @@ import json
 import os
 import requests
 import time
+import psycopg2
+from psycopg2.extras import RealDictCursor
 from datetime import datetime
 from flask import Flask, render_template, request, redirect, url_for, send_from_directory
 import urllib3
@@ -11,6 +13,7 @@ app = Flask(__name__)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(BASE_DIR, 'data.json')
 CITY_DATA_FILE = os.path.join(BASE_DIR, 'city_data.json')
+DATABASE_URL = os.environ.get("DATABASE_URL")
 
 PREFECTURE_COORDINATES = {
     "北海道": {"lat": 43.0642, "lon": 141.3469}, "青森県": {"lat": 40.8244, "lon": 140.7400},
@@ -48,12 +51,125 @@ def load_json_file(filepath):
             return {}
 
 def load_posts():
+    if DATABASE_URL:
+        initialize_database()
+        connection = psycopg2.connect(DATABASE_URL)
+        cursor = None
+        try:
+            cursor = connection.cursor(cursor_factory=RealDictCursor)
+            cursor.execute("SELECT * FROM posts ORDER BY id DESC")
+            return [dict(post) for post in cursor.fetchall()]
+        finally:
+            try:
+                if cursor is not None:
+                    cursor.close()
+            finally:
+                connection.close()
+
     data = load_json_file(DATA_FILE)
     return data if isinstance(data, list) else []
 
 def save_posts(posts):
     with open(DATA_FILE, 'w', encoding='utf-8') as f:
         json.dump(posts, f, indent=4, ensure_ascii=False)
+
+def initialize_database():
+    connection = psycopg2.connect(DATABASE_URL)
+    cursor = None
+    try:
+        cursor = connection.cursor(cursor_factory=RealDictCursor)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS posts (
+                id BIGINT PRIMARY KEY,
+                location TEXT NOT NULL,
+                heat TEXT NOT NULL,
+                time TEXT NOT NULL,
+                lat DOUBLE PRECISION NOT NULL,
+                lon DOUBLE PRECISION NOT NULL
+            )
+        """)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS hot_sns_migrations (
+                name TEXT PRIMARY KEY
+            )
+        """)
+        cursor.execute(
+            "SELECT 1 FROM hot_sns_migrations WHERE name = %s",
+            ("data_json_to_posts",)
+        )
+        migration_complete = cursor.fetchone() is not None
+
+        if not migration_complete:
+            cursor.execute("SELECT COUNT(*) AS post_count FROM posts")
+            post_count = cursor.fetchone()["post_count"]
+            if post_count == 0:
+                json_posts = load_json_file(DATA_FILE)
+                if isinstance(json_posts, list) and json_posts:
+                    cursor.executemany(
+                        """
+                        INSERT INTO posts (id, location, heat, time, lat, lon)
+                        VALUES (%s, %s, %s, %s, %s, %s)
+                        """,
+                        [
+                            (
+                                post["id"], post["location"], post["heat"],
+                                post["time"], post["lat"], post["lon"]
+                            )
+                            for post in json_posts
+                        ]
+                    )
+
+            cursor.execute(
+                "INSERT INTO hot_sns_migrations (name) VALUES (%s)",
+                ("data_json_to_posts",)
+            )
+
+        connection.commit()
+    finally:
+        try:
+            if cursor is not None:
+                cursor.close()
+        finally:
+            connection.close()
+
+def insert_post(post):
+    initialize_database()
+    connection = psycopg2.connect(DATABASE_URL)
+    cursor = None
+    try:
+        cursor = connection.cursor(cursor_factory=RealDictCursor)
+        cursor.execute(
+            """
+            INSERT INTO posts (id, location, heat, time, lat, lon)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            """,
+            (
+                post["id"], post["location"], post["heat"], post["time"],
+                post["lat"], post["lon"]
+            )
+        )
+        connection.commit()
+    finally:
+        try:
+            if cursor is not None:
+                cursor.close()
+        finally:
+            connection.close()
+
+def delete_post_from_database(post_id):
+    initialize_database()
+    connection = psycopg2.connect(DATABASE_URL)
+    cursor = None
+    try:
+        cursor = connection.cursor(cursor_factory=RealDictCursor)
+        cursor.execute("DELETE FROM posts WHERE id = %s", (post_id,))
+        connection.commit()
+    finally:
+        try:
+            if cursor is not None:
+                cursor.close()
+        finally:
+            connection.close()
 
 def get_real_coordinates(prefecture, city):
     url = "https://nominatim.openstreetmap.org/search"
@@ -108,16 +224,22 @@ def add_post():
         'lon': coords['lon']
     }
     
-    posts = load_posts()
-    posts.insert(0, new_post)
-    save_posts(posts)
+    if DATABASE_URL:
+        insert_post(new_post)
+    else:
+        posts = load_posts()
+        posts.insert(0, new_post)
+        save_posts(posts)
     return redirect(url_for('index'))
 
 @app.route('/delete/<int:post_id>', methods=['POST'])
 def delete_post(post_id):
-    posts = load_posts()
-    new_posts = [p for p in posts if p.get('id') != post_id]
-    save_posts(new_posts)
+    if DATABASE_URL:
+        delete_post_from_database(post_id)
+    else:
+        posts = load_posts()
+        new_posts = [p for p in posts if p.get('id') != post_id]
+        save_posts(new_posts)
     return redirect(url_for('index'))
 
 if __name__ == '__main__':
