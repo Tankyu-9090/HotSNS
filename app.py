@@ -1,19 +1,33 @@
 import json
 import os
 import requests
+import secrets
 import time
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from datetime import datetime
-from flask import Flask, render_template, request, redirect, url_for, send_from_directory
+from flask import Flask, render_template, request, redirect, url_for, send_from_directory, session
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY")
+if not app.secret_key:
+    if (os.environ.get("RENDER") or
+            os.environ.get("FLASK_ENV") == "production" or
+            os.environ.get("APP_ENV") == "production"):
+        raise RuntimeError("SECRET_KEY must be set in production.")
+    app.secret_key = secrets.token_hex(32)
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(BASE_DIR, 'data.json')
 CITY_DATA_FILE = os.path.join(BASE_DIR, 'city_data.json')
 DATABASE_URL = os.environ.get("DATABASE_URL")
+
+@app.before_request
+def ensure_user_id():
+    if "user_id" not in session:
+        session["user_id"] = secrets.token_hex(16)
 
 PREFECTURE_COORDINATES = {
     "北海道": {"lat": 43.0642, "lon": 141.3469}, "青森県": {"lat": 40.8244, "lon": 140.7400},
@@ -85,9 +99,11 @@ def initialize_database():
                 heat TEXT NOT NULL,
                 time TEXT NOT NULL,
                 lat DOUBLE PRECISION NOT NULL,
-                lon DOUBLE PRECISION NOT NULL
+                lon DOUBLE PRECISION NOT NULL,
+                owner_id TEXT
             )
         """)
+        cursor.execute("ALTER TABLE posts ADD COLUMN IF NOT EXISTS owner_id TEXT")
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS hot_sns_migrations (
                 name TEXT PRIMARY KEY
@@ -140,12 +156,12 @@ def insert_post(post):
         cursor = connection.cursor(cursor_factory=RealDictCursor)
         cursor.execute(
             """
-            INSERT INTO posts (id, location, heat, time, lat, lon)
-            VALUES (%s, %s, %s, %s, %s, %s)
+            INSERT INTO posts (id, location, heat, time, lat, lon, owner_id)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
             """,
             (
                 post["id"], post["location"], post["heat"], post["time"],
-                post["lat"], post["lon"]
+                post["lat"], post["lon"], post["owner_id"]
             )
         )
         connection.commit()
@@ -156,13 +172,16 @@ def insert_post(post):
         finally:
             connection.close()
 
-def delete_post_from_database(post_id):
+def delete_post_from_database(post_id, owner_id):
     initialize_database()
     connection = psycopg2.connect(DATABASE_URL)
     cursor = None
     try:
         cursor = connection.cursor(cursor_factory=RealDictCursor)
-        cursor.execute("DELETE FROM posts WHERE id = %s", (post_id,))
+        cursor.execute(
+            "DELETE FROM posts WHERE id = %s AND owner_id = %s",
+            (post_id, owner_id)
+        )
         connection.commit()
     finally:
         try:
@@ -200,7 +219,8 @@ def index():
                            posts=posts, 
                            prefectures=prefectures,
                            prefecture_city_data_json=json.dumps(city_data, ensure_ascii=False),
-                           posts_json=json.dumps(posts, ensure_ascii=False))
+                           posts_json=json.dumps(posts, ensure_ascii=False),
+                           current_user_id=session["user_id"])
 
 @app.route('/post', methods=['POST'])
 def add_post():
@@ -221,7 +241,8 @@ def add_post():
         # "%m月%d日 %H時%M分" から "%Y年%m月%d日 %H時%M分" に変更
         'time': datetime.now().strftime("%Y年%m月%d日 %H時%M分"),
         'lat': coords['lat'],
-        'lon': coords['lon']
+        'lon': coords['lon'],
+        'owner_id': session["user_id"]
     }
     
     if DATABASE_URL:
@@ -235,11 +256,16 @@ def add_post():
 @app.route('/delete/<int:post_id>', methods=['POST'])
 def delete_post(post_id):
     if DATABASE_URL:
-        delete_post_from_database(post_id)
+        delete_post_from_database(post_id, session["user_id"])
     else:
         posts = load_posts()
-        new_posts = [p for p in posts if p.get('id') != post_id]
-        save_posts(new_posts)
+        new_posts = [
+            post for post in posts
+            if not (post.get('id') == post_id and
+                    post.get('owner_id') == session["user_id"])
+        ]
+        if len(new_posts) != len(posts):
+            save_posts(new_posts)
     return redirect(url_for('index'))
 
 if __name__ == '__main__':

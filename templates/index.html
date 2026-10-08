@@ -759,6 +759,7 @@
 <script>
     const PREFECTURE_CITY_DATA = JSON.parse('{{ prefecture_city_data_json|safe }}');
     const MASTER_POSTS = JSON.parse('{{ posts_json|safe }}');
+    const CURRENT_USER_ID = {{ current_user_id|tojson }};
     let DISPLAY_POSTS = [...MASTER_POSTS];
     let map = null;
     let POSTS_PER_LOAD = 5; 
@@ -817,6 +818,11 @@
             const patternIndex = idNum % NAME_PATTERNS.length;
             const chosen = NAME_PATTERNS[patternIndex];
             const shortId = idNum % 10000;
+            const deleteForm = post.owner_id === CURRENT_USER_ID
+                ? `<form class="delete-form" method="POST" action="/delete/${idNum}">
+                    <button type="submit" class="delete-btn" onclick="return confirm('この投稿を削除しますか？')">×</button>
+                </form>`
+                : '';
             const postHtml = `
                 <div class="sns-post" data-post-id="${idNum}">
                     <div class="sns-avatar"></div>
@@ -829,9 +835,7 @@
                         <div class="sns-body">今の体感は <span class="heat-badge">${post.heat}</span> です。</div>
                         <div><span class="location-tag">📍 ${post.location}</span></div>
                     </div>
-                    <form class="delete-form" method="POST" action="/delete/${idNum}">
-                        <button type="submit" class="delete-btn" onclick="return confirm('この投稿を削除しますか？')">×</button>
-                    </form>
+                    ${deleteForm}
                 </div>
             `;
             container.insertAdjacentHTML('beforeend', postHtml);
