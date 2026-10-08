@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import requests
 import secrets
@@ -224,19 +225,39 @@ def index():
 
 @app.route('/post', methods=['POST'])
 def add_post():
+    location_mode = request.form.get('location_mode', 'manual')
     prefecture = request.form.get('prefecture')
     city = request.form.get('city')
     detail_address = request.form.get('address_detail')
     heat = request.form.get('heat')
     
-    if not all([prefecture, city, heat]):
+    if not heat:
         return "場所と暑さは必須項目です", 400
-    
-    coords = get_real_coordinates(prefecture, city)
+
+    if location_mode == 'current':
+        try:
+            latitude = float(request.form.get('latitude', ''))
+            longitude = float(request.form.get('longitude', ''))
+        except (TypeError, ValueError):
+            return "現在地を取得してから投稿してください", 400
+        if (not math.isfinite(latitude) or not math.isfinite(longitude) or
+                not -90 <= latitude <= 90 or not -180 <= longitude <= 180):
+            return "有効な現在地を取得してから投稿してください", 400
+        coords = {'lat': latitude, 'lon': longitude}
+        location = "現在地からの投稿"
+        if detail_address:
+            location = f"{location} {detail_address}".strip()
+    elif location_mode == 'manual':
+        if not all([prefecture, city]):
+            return "場所と暑さは必須項目です", 400
+        coords = get_real_coordinates(prefecture, city)
+        location = f"{prefecture} {city} {detail_address}".strip()
+    else:
+        return "場所と暑さは必須項目です", 400
     
     new_post = {
         'id': int(time.time() * 1000),
-        'location': f"{prefecture} {city} {detail_address}".strip(),
+        'location': location,
         'heat': heat,
         # "%m月%d日 %H時%M分" から "%Y年%m月%d日 %H時%M分" に変更
         'time': datetime.now().strftime("%Y年%m月%d日 %H時%M分"),
