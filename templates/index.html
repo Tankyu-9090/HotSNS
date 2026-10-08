@@ -177,6 +177,87 @@
         .leaflet-control-attribution {
             font-size: 11px !important;
         }
+
+        .leaflet-control-zoom a {
+            width: 42px !important;
+            height: 42px !important;
+            line-height: 40px !important;
+            font-size: 24px !important;
+        }
+
+        .heat-map-marker {
+            background: transparent;
+            border: 0;
+        }
+
+        .heat-map-marker__inner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            background: var(--marker-color);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.45);
+        }
+
+        .heat-map-cluster {
+            background: transparent;
+            border: 0;
+        }
+
+        .heat-map-cluster__inner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            background: var(--cluster-color);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 800;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+            box-shadow: 0 2px 9px rgba(15, 23, 42, 0.45);
+        }
+
+        .heat-map-legend {
+            position: absolute;
+            z-index: 1000;
+            left: 12px;
+            bottom: 12px;
+            display: grid;
+            grid-template-columns: repeat(2, max-content);
+            gap: 7px 12px;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--card-bg);
+            color: var(--text-main);
+            font-size: 12px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .heat-map-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .heat-map-legend-dot {
+            width: 12px;
+            height: 12px;
+            border: 1px solid rgba(15, 23, 42, 0.18);
+            border-radius: 50%;
+            background: var(--legend-color);
+        }
         
         .gps-btn { 
             width: 100%; 
@@ -581,6 +662,13 @@
             .controls-row { align-items: stretch; }
             .control-group { min-width: 0; }
             .control-label { white-space: normal; }
+            .heat-map-legend {
+                left: 8px;
+                bottom: 8px;
+                gap: 6px 9px;
+                padding: 8px 9px;
+                font-size: 11px;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -690,6 +778,13 @@
     <div id="map-tab" class="tab-content">
         <div id="map" role="application" aria-label="投稿された暑さ情報の地図">
             <div id="mapStatus" class="map-status" role="status" aria-live="polite" hidden></div>
+            <div class="heat-map-legend" aria-label="暑さマーカーの色">
+                <span class="heat-map-legend-item"><span class="heat-map-legend-dot" style="--legend-color:#1687d9"></span>涼しい</span>
+                <span class="heat-map-legend-item"><span class="heat-map-legend-dot" style="--legend-color:#23945a"></span>普通</span>
+                <span class="heat-map-legend-item"><span class="heat-map-legend-dot" style="--legend-color:#d6a000"></span>少し暑い</span>
+                <span class="heat-map-legend-item"><span class="heat-map-legend-dot" style="--legend-color:#e56b18"></span>かなり暑い</span>
+                <span class="heat-map-legend-item"><span class="heat-map-legend-dot" style="--legend-color:#d93645"></span>危険な暑さ</span>
+            </div>
         </div>
     </div>
 
@@ -885,12 +980,36 @@
         }
     }
 
-    function getHeatColor(heatText) {
-        if (heatText.includes("危険")) return "#f43f5e";
-        if (heatText.includes("かなり")) return "#f97316";
-        if (heatText.includes("少し")) return "#eab308";
-        if (heatText.includes("普通")) return "#22c55e";
-        return "#3b82f6";
+    const HEAT_MARKER_STYLES = {
+        "🧊 涼しい": { color: "#1687d9", label: "涼" },
+        "😊 普通": { color: "#23945a", label: "普" },
+        "😓 少し暑い": { color: "#d6a000", label: "暑" },
+        "🥵 かなり暑い": { color: "#e56b18", label: "強" },
+        "👿 危険な暑さ": { color: "#d93645", label: "危" }
+    };
+    const UNKNOWN_HEAT_MARKER_STYLE = { color: "#64748b", label: "?" };
+
+    function getHeatMarkerStyle(heatText) {
+        return Object.prototype.hasOwnProperty.call(HEAT_MARKER_STYLES, heatText)
+            ? HEAT_MARKER_STYLES[heatText]
+            : UNKNOWN_HEAT_MARKER_STYLE;
+    }
+
+    function createPostPopup(post) {
+        const popup = document.createElement('div');
+        const rows = [
+            ["場所", post.location],
+            ["暑さ", post.heat],
+            ["日時", post.time]
+        ];
+        rows.forEach(([label, value]) => {
+            const row = document.createElement('div');
+            const heading = document.createElement('strong');
+            heading.textContent = `${label}：`;
+            row.append(heading, document.createTextNode(value == null ? "" : String(value)));
+            popup.appendChild(row);
+        });
+        return popup;
     }
 
     function setMapStatus(message) {
@@ -912,7 +1031,12 @@
 
         try {
             setMapStatus('地図を読み込み中…');
-            map = L.map('map').setView([36.2048, 138.2529], 5);
+            map = L.map('map', {
+                zoomControl: true,
+                zoomDelta: 0.5,
+                zoomSnap: 0.5,
+                wheelPxPerZoomLevel: 120
+            }).setView([36.2048, 138.2529], 5);
             const tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
                 attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
@@ -926,17 +1050,53 @@
             });
 
             const markers = typeof L.markerClusterGroup === 'function'
-                ? L.markerClusterGroup()
+                ? L.markerClusterGroup({
+                    maxClusterRadius: 44,
+                    iconCreateFunction: cluster => {
+                        const childMarkers = cluster.getAllChildMarkers();
+                        const counts = new Map();
+                        childMarkers.forEach(marker => {
+                            const color = marker.options.heatColor;
+                            counts.set(color, (counts.get(color) || 0) + 1);
+                        });
+                        const dominantColor = [...counts.entries()]
+                            .sort((a, b) => b[1] - a[1])[0][0];
+                        return L.divIcon({
+                            className: 'heat-map-cluster',
+                            html: `<span class="heat-map-cluster__inner" style="--cluster-color:${dominantColor}">${cluster.getChildCount()}</span>`,
+                            iconSize: [42, 42]
+                        });
+                    }
+                })
                 : L.featureGroup();
+            const postBounds = [];
             MASTER_POSTS.forEach(post => {
-                if (post.lat && post.lon) {
-                    const marker = L.circleMarker([post.lat, post.lon], {
-                        radius: 10, fillColor: getHeatColor(post.heat), color: "#fff", weight: 2, opacity: 1, fillOpacity: 0.8
-                    }).bindPopup(`<b>${post.heat}</b><br>${post.location}`);
+                const lat = Number(post.lat);
+                const lon = Number(post.lon);
+                if (post.lat != null && post.lon != null &&
+                        Number.isFinite(lat) && Number.isFinite(lon)) {
+                    const heatStyle = getHeatMarkerStyle(post.heat);
+                    const marker = L.marker([lat, lon], {
+                        heatColor: heatStyle.color,
+                        icon: L.divIcon({
+                            className: 'heat-map-marker',
+                            html: `<span class="heat-map-marker__inner" style="--marker-color:${heatStyle.color}">${heatStyle.label}</span>`,
+                            iconSize: [34, 34],
+                            iconAnchor: [17, 17]
+                        })
+                    }).bindPopup(createPostPopup(post));
                     markers.addLayer(marker);
+                    postBounds.push([lat, lon]);
                 }
             });
             map.addLayer(markers);
+            if (postBounds.length) {
+                map.fitBounds(postBounds, {
+                    padding: [32, 32],
+                    maxZoom: 7,
+                    animate: false
+                });
+            }
         } catch (error) {
             console.error('Leaflet map initialization failed:', error);
             setMapStatus('地図を初期化できませんでした。ページを再読み込みしてください。');
