@@ -449,6 +449,10 @@
         .setting-info { display: flex; flex-direction: column; gap: 2px; }
         .setting-label { font-size: 14px; font-weight: 700; color: var(--text-main); }
         .setting-desc { font-size: 12px; color: var(--text-sub); }
+        .form-notice { margin: 0 0 12px; font-size: 13px; }
+        .form-notice.success { color: #16804b; }
+        .form-notice.error { color: var(--accent-color); }
+        .admin-status { color: #16804b; font-size: 13px; font-weight: 700; }
         
         .info-box {
             background: var(--surface-soft);
@@ -732,6 +736,10 @@
         </div>
     </div>
 
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="form-notice {{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+
     <div class="tabs">
         <button class="tab-button active" onclick="openTab('post-tab', this)">タイムライン</button>
         <button class="tab-button" onclick="openTab('map-tab', this)">暑さマップ</button>
@@ -843,6 +851,33 @@
     <!-- 3. 設定タブ -->
     <div id="settings-tab" class="tab-content">
         <div class="card">
+            <h3 class="section-title">👤 プロフィール</h3>
+            <form method="POST" action="{{ url_for('update_profile') }}">
+                <label class="setting-label" for="displayName">表示名</label>
+                <input id="displayName" name="display_name" type="text" maxlength="40"
+                       value="{{ profile_name }}" placeholder="未設定の場合は自動の名前で表示します">
+                <button type="submit" class="main-submit">プロフィールを保存</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3 class="section-title">🔐 管理者権限</h3>
+            {% if is_admin %}
+            <p class="admin-status" role="status">管理者権限が有効です。他のユーザーの投稿も削除できます。</p>
+            <form method="POST" action="{{ url_for('admin_logout') }}">
+                <button type="submit" class="main-submit">管理者権限を解除</button>
+            </form>
+            {% else %}
+            <p class="setting-desc">パスワードを入力すると管理者権限を有効にできます。</p>
+            <form method="POST" action="{{ url_for('admin_login') }}">
+                <label class="setting-label" for="adminPassword">管理者パスワード</label>
+                <input id="adminPassword" name="password" type="password" autocomplete="current-password" required>
+                <button type="submit" class="main-submit">管理者として認証</button>
+            </form>
+            {% endif %}
+        </div>
+
+        <div class="card">
             <h3 class="section-title">⚙️ アプリ設定</h3>
             
             <div class="setting-item">
@@ -904,9 +939,10 @@
 </div>
 
 <script>
-    const PREFECTURE_CITY_DATA = JSON.parse('{{ prefecture_city_data_json|safe }}');
-    const MASTER_POSTS = JSON.parse('{{ posts_json|safe }}');
+    const PREFECTURE_CITY_DATA = {{ prefecture_city_data|tojson }};
+    const MASTER_POSTS = {{ posts|tojson }};
     const CURRENT_USER_ID = document.body.dataset.currentUserId;
+    const IS_ADMIN = {{ 'true' if is_admin else 'false' }};
     let DISPLAY_POSTS = [...MASTER_POSTS];
     let map = null;
     let currentLocation = null;
@@ -930,6 +966,16 @@
         { name: "気象マニア", id: "weather_otaku" },
         { name: "旅先からの報告", id: "traveler" }
     ];
+
+    function escapeHtml(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, character => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        })[character]);
+    }
 
     function applyFiltersAndSort() {
         const targetPref = document.getElementById('filterPrefSelect').value;
@@ -963,26 +1009,27 @@
             return;
         }
         pagePosts.forEach(post => {
-            const idNum = post.id || 0;
+            const idNum = Number(post.id) || 0;
             const patternIndex = idNum % NAME_PATTERNS.length;
             const chosen = NAME_PATTERNS[patternIndex];
             const shortId = idNum % 10000;
-            const deleteForm = post.owner_id === CURRENT_USER_ID
+            const deleteForm = IS_ADMIN || post.owner_id === CURRENT_USER_ID
                 ? `<form class="delete-form" method="POST" action="/delete/${idNum}">
                     <button type="submit" class="delete-btn" onclick="return confirm('この投稿を削除しますか？')">×</button>
                 </form>`
                 : '';
+            const displayName = post.display_name || chosen.name;
             const postHtml = `
                 <div class="sns-post" data-post-id="${idNum}">
                     <div class="sns-avatar"></div>
                     <div class="sns-content">
                         <div class="sns-header">
-                            <span class="user-name">${chosen.name}</span>
+                            <span class="user-name">${escapeHtml(displayName)}</span>
                             <span class="user-id">@${chosen.id}_${shortId}</span>
-                            <span class="post-time">${post.time}</span>
+                            <span class="post-time">${escapeHtml(post.time)}</span>
                         </div>
-                        <div class="sns-body">今の体感は <span class="heat-badge">${post.heat}</span> です。</div>
-                        <div><span class="location-tag">📍 ${post.location}</span></div>
+                        <div class="sns-body">今の体感は <span class="heat-badge">${escapeHtml(post.heat)}</span> です。</div>
+                        <div><span class="location-tag">📍 ${escapeHtml(post.location)}</span></div>
                     </div>
                     ${deleteForm}
                 </div>

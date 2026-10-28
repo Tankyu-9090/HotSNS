@@ -7,7 +7,7 @@ import time
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from datetime import datetime
-from flask import Flask, render_template, request, redirect, url_for, send_from_directory, session
+from flask import Flask, flash, render_template, request, redirect, url_for, send_from_directory, session
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -23,7 +23,10 @@ if not app.secret_key:
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(BASE_DIR, 'data.json')
 CITY_DATA_FILE = os.path.join(BASE_DIR, 'city_data.json')
+PROFILES_FILE = os.path.join(BASE_DIR, 'profiles.json')
 DATABASE_URL = os.environ.get("DATABASE_URL")
+ADMIN_PASSWORD = "0000"
+MAX_DISPLAY_NAME_LENGTH = 40
 
 @app.before_request
 def ensure_user_id():
@@ -88,6 +91,67 @@ def save_posts(posts):
     with open(DATA_FILE, 'w', encoding='utf-8') as f:
         json.dump(posts, f, indent=4, ensure_ascii=False)
 
+def load_user_profiles():
+    if DATABASE_URL:
+        initialize_database()
+        connection = psycopg2.connect(DATABASE_URL)
+        cursor = None
+        try:
+            cursor = connection.cursor(cursor_factory=RealDictCursor)
+            cursor.execute("SELECT user_id, display_name FROM user_profiles")
+            return {
+                profile["user_id"]: profile["display_name"]
+                for profile in cursor.fetchall()
+            }
+        finally:
+            try:
+                if cursor is not None:
+                    cursor.close()
+            finally:
+                connection.close()
+
+    profiles = load_json_file(PROFILES_FILE)
+    return profiles if isinstance(profiles, dict) else {}
+
+def save_user_profile(user_id, display_name):
+    if DATABASE_URL:
+        initialize_database()
+        connection = psycopg2.connect(DATABASE_URL)
+        cursor = None
+        try:
+            cursor = connection.cursor(cursor_factory=RealDictCursor)
+            if display_name:
+                cursor.execute(
+                    """
+                    INSERT INTO user_profiles (user_id, display_name)
+                    VALUES (%s, %s)
+                    ON CONFLICT (user_id)
+                    DO UPDATE SET display_name = EXCLUDED.display_name
+                    """,
+                    (user_id, display_name)
+                )
+            else:
+                cursor.execute(
+                    "DELETE FROM user_profiles WHERE user_id = %s",
+                    (user_id,)
+                )
+            connection.commit()
+        finally:
+            try:
+                if cursor is not None:
+                    cursor.close()
+            finally:
+                connection.close()
+        return
+
+    profiles = load_user_profiles()
+    if display_name:
+        profiles[user_id] = display_name
+    else:
+        profiles.pop(user_id, None)
+    with open(PROFILES_FILE, 'w', encoding='utf-8') as f:
+        json.dump(profiles, f, indent=4, ensure_ascii=False)
+
 def initialize_database():
     connection = psycopg2.connect(DATABASE_URL)
     cursor = None
@@ -105,6 +169,12 @@ def initialize_database():
             )
         """)
         cursor.execute("ALTER TABLE posts ADD COLUMN IF NOT EXISTS owner_id TEXT")
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS user_profiles (
+                user_id TEXT PRIMARY KEY,
+                display_name TEXT NOT NULL
+            )
+        """)
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS hot_sns_migrations (
                 name TEXT PRIMARY KEY
@@ -173,16 +243,19 @@ def insert_post(post):
         finally:
             connection.close()
 
-def delete_post_from_database(post_id, owner_id):
+def delete_post_from_database(post_id, owner_id, is_admin):
     initialize_database()
     connection = psycopg2.connect(DATABASE_URL)
     cursor = None
     try:
         cursor = connection.cursor(cursor_factory=RealDictCursor)
-        cursor.execute(
-            "DELETE FROM posts WHERE id = %s AND owner_id = %s",
-            (post_id, owner_id)
-        )
+        if is_admin:
+            cursor.execute("DELETE FROM posts WHERE id = %s", (post_id,))
+        else:
+            cursor.execute(
+                "DELETE FROM posts WHERE id = %s AND owner_id = %s",
+                (post_id, owner_id)
+            )
         connection.commit()
     finally:
         try:
@@ -214,14 +287,44 @@ def favicon():
 @app.route('/')
 def index():
     posts = load_posts()
+    profiles = load_user_profiles()
+    for post in posts:
+        post["display_name"] = profiles.get(post.get("owner_id"), "")
     city_data = load_json_file(CITY_DATA_FILE)
     prefectures = list(PREFECTURE_COORDINATES.keys())
     return render_template('index.html', 
                            posts=posts, 
                            prefectures=prefectures,
-                           prefecture_city_data_json=json.dumps(city_data, ensure_ascii=False),
-                           posts_json=json.dumps(posts, ensure_ascii=False),
-                           current_user_id=session["user_id"])
+                           prefecture_city_data=city_data,
+                           current_user_id=session["user_id"],
+                           profile_name=profiles.get(session["user_id"], ""),
+                           is_admin=session.get("is_admin", False))
+
+@app.route('/profile', methods=['POST'])
+def update_profile():
+    display_name = request.form.get('display_name', '').strip()
+    if len(display_name) > MAX_DISPLAY_NAME_LENGTH:
+        return f"名前は{MAX_DISPLAY_NAME_LENGTH}文字以内で入力してください", 400
+    save_user_profile(session["user_id"], display_name)
+    flash("プロフィールを保存しました。", "success")
+    return redirect(url_for('index'))
+
+@app.route('/admin/login', methods=['POST'])
+def admin_login():
+    password = request.form.get('password', '')
+    if secrets.compare_digest(
+            password.encode("utf-8"), ADMIN_PASSWORD.encode("utf-8")):
+        session["is_admin"] = True
+        flash("管理者権限が有効になりました。", "success")
+    else:
+        flash("パスワードが正しくありません。", "error")
+    return redirect(url_for('index'))
+
+@app.route('/admin/logout', methods=['POST'])
+def admin_logout():
+    session.pop("is_admin", None)
+    flash("管理者権限を解除しました。", "success")
+    return redirect(url_for('index'))
 
 @app.route('/post', methods=['POST'])
 def add_post():
@@ -276,14 +379,17 @@ def add_post():
 
 @app.route('/delete/<int:post_id>', methods=['POST'])
 def delete_post(post_id):
+    is_admin = session.get("is_admin", False)
     if DATABASE_URL:
-        delete_post_from_database(post_id, session["user_id"])
+        delete_post_from_database(post_id, session["user_id"], is_admin)
     else:
         posts = load_posts()
         new_posts = [
             post for post in posts
-            if not (post.get('id') == post_id and
-                    post.get('owner_id') == session["user_id"])
+            if not (
+                post.get('id') == post_id and
+                (is_admin or post.get('owner_id') == session["user_id"])
+            )
         ]
         if len(new_posts) != len(posts):
             save_posts(new_posts)
