@@ -256,7 +256,9 @@ def delete_post_from_database(post_id, owner_id, is_admin):
                 "DELETE FROM posts WHERE id = %s AND owner_id = %s",
                 (post_id, owner_id)
             )
+        deleted = cursor.rowcount > 0
         connection.commit()
+        return deleted
     finally:
         try:
             if cursor is not None:
@@ -375,13 +377,14 @@ def add_post():
         posts = load_posts()
         posts.insert(0, new_post)
         save_posts(posts)
+    flash("暑さ情報を投稿しました。", "success")
     return redirect(url_for('index'))
 
 @app.route('/delete/<int:post_id>', methods=['POST'])
 def delete_post(post_id):
     is_admin = session.get("is_admin", False)
     if DATABASE_URL:
-        delete_post_from_database(post_id, session["user_id"], is_admin)
+        deleted = delete_post_from_database(post_id, session["user_id"], is_admin)
     else:
         posts = load_posts()
         new_posts = [
@@ -391,8 +394,13 @@ def delete_post(post_id):
                 (is_admin or post.get('owner_id') == session["user_id"])
             )
         ]
-        if len(new_posts) != len(posts):
+        deleted = len(new_posts) != len(posts)
+        if deleted:
             save_posts(new_posts)
+    if deleted:
+        flash("投稿を削除しました。", "success")
+    else:
+        flash("投稿を削除できませんでした。権限または投稿の状態を確認してください。", "error")
     return redirect(url_for('index'))
 
 if __name__ == '__main__':

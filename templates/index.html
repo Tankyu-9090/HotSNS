@@ -194,16 +194,16 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 34px;
-            height: 34px;
+            width: 26px;
+            height: 26px;
             border: 2px solid #fff;
             border-radius: 50%;
             background: var(--marker-color);
             color: #fff;
-            font-size: 13px;
+            font-size: 11px;
             font-weight: 800;
             text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.45);
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.4);
         }
 
         .heat-map-cluster {
@@ -215,16 +215,16 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 42px;
-            height: 42px;
-            border: 3px solid rgba(255, 255, 255, 0.9);
+            width: var(--cluster-size, 36px);
+            height: var(--cluster-size, 36px);
+            border: 2px solid rgba(255, 255, 255, 0.95);
             border-radius: 50%;
             background: var(--cluster-color);
             color: #fff;
-            font-size: 14px;
+            font-size: 12px;
             font-weight: 800;
             text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
-            box-shadow: 0 2px 9px rgba(15, 23, 42, 0.45);
+            box-shadow: 0 1px 5px rgba(15, 23, 42, 0.4);
         }
 
         .heat-map-legend {
@@ -488,61 +488,65 @@
 
         :root {
             --primary-color: #176b5b;
-            --primary-gradient: linear-gradient(135deg, #278b72, #176b5b);
-            --accent-color: #d95738;
-            --bg-color: #f2f5f1;
+            --primary-gradient: linear-gradient(135deg, #23866f, #176b5b);
+            --accent-color: #c94f31;
+            --bg-color: #f5f7f5;
             --card-bg: #ffffff;
             --text-main: #1d2e28;
-            --text-sub: #6c7b74;
+            --text-sub: #62736b;
             --border-color: #dce5de;
             --surface-soft: #f1f6f1;
-            --surface-alt: #f4f7f3;
-            --surface-strong: #edf5ef;
-            --chip-bg: rgba(255, 255, 255, 0.08);
-            --chip-border: rgba(255, 255, 255, 0.1);
-            --radius-lg: 8px;
-            --radius-md: 6px;
-            --shadow-sm: 0 1px 2px rgba(24, 49, 39, 0.05);
-            --shadow-md: 0 8px 24px rgba(24, 49, 39, 0.07);
+            --surface-alt: #f7f9f7;
+            --surface-strong: #eaf3ed;
+            --chip-bg: rgba(23, 107, 91, 0.06);
+            --chip-border: rgba(23, 107, 91, 0.12);
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --shadow-sm: 0 2px 8px rgba(24, 49, 39, 0.05);
+            --shadow-md: 0 10px 28px rgba(24, 49, 39, 0.08);
         }
+
+        html { scroll-behavior: smooth; }
 
         body {
             font-family: "DM Sans", "Noto Sans JP", sans-serif;
-            background: radial-gradient(ellipse at 12% 0%, rgba(221, 237, 225, 0.8), transparent 36%), var(--bg-color);
-            padding-bottom: 48px;
+            background: var(--bg-color);
+            padding-bottom: 56px;
         }
 
         header {
-            padding: 12px 20px;
-            background: rgba(250, 252, 249, 0.92);
-            font-size: 15px;
+            min-height: 62px;
+            padding: 10px 20px;
+            background: var(--card-bg);
+            font-size: 17px;
             letter-spacing: 0;
+            box-shadow: 0 1px 4px rgba(24, 49, 39, 0.04);
         }
 
         .header-icon {
-            width: 30px;
-            height: 30px;
-            border-radius: 7px;
-            background: #176b5b;
-            font-size: 15px;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--primary-color);
+            font-size: 17px;
         }
 
         .container {
-            width: min(100% - 40px, 1040px);
-            margin: 78px auto 0;
+            width: min(100% - 48px, 1120px);
+            margin: 86px auto 0;
         }
 
         .weather-panel {
             display: grid;
-            grid-template-columns: minmax(190px, 0.8fr) minmax(0, 1.7fr);
+            grid-template-columns: minmax(210px, 0.8fr) minmax(0, 1.7fr);
             align-items: center;
-            gap: 24px;
-            padding: 22px 24px;
-            color: #f7fbf7;
-            background: #173f36;
-            border: 0;
-            border-radius: 8px;
-            box-shadow: 0 12px 28px rgba(23, 63, 54, 0.12);
+            gap: 28px;
+            padding: 24px 28px;
+            color: var(--text-main);
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
         }
 
         .main-weather {
@@ -551,125 +555,219 @@
             text-align: left;
         }
 
-        .main-weather h3 { color: #b9d2c7 !important; }
-        .temp-value { color: #ffbd70; font-size: 52px; line-height: 1.08; }
-        .temp-unit { color: #d6e6de; font-size: 18px; }
-        .weather-loc { color: #f7fbf7; }
+        .main-weather h3 { color: var(--text-sub) !important; }
+        .temp-value { color: var(--accent-color); font-size: 54px; line-height: 1.08; }
+        .temp-unit { color: var(--text-sub); font-size: 20px; }
+        .weather-loc { color: var(--text-main); }
 
         .cities-weather {
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
-            gap: 8px;
+            gap: 10px;
             margin: 0;
         }
 
         .city-card {
-            padding: 12px 6px;
-            background: var(--chip-bg);
-            border: 1px solid var(--chip-border);
-            border-radius: 6px;
+            padding: 14px 8px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
         }
 
-        .city-card:hover { background: rgba(255, 255, 255, 0.13); }
-        .city-name { color: #b9d2c7; }
-        .city-temp { color: #fff; }
+        .city-card:hover { background: var(--surface-strong); }
+        .city-name { color: var(--text-sub); font-size: 12px; }
+        .city-temp { color: var(--text-main); font-size: 15px; }
 
         .tabs {
-            gap: 4px;
-            padding: 4px;
-            background: #e5ebe5;
-            border: 1px solid #dce5de;
-            border-radius: 8px;
+            gap: 5px;
+            padding: 5px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
         }
 
         .tab-button {
-            min-height: 40px;
-            border-radius: 5px;
-            font-size: 13px;
+            min-height: 46px;
+            border-radius: 10px;
+            font-size: 14px;
         }
 
+        .tab-button:hover { color: var(--primary-color); }
         .tab-button.active {
             color: #fff;
-            background: #176b5b;
-            box-shadow: 0 2px 5px rgba(23, 63, 54, 0.18);
+            background: var(--primary-color);
+            box-shadow: 0 3px 8px rgba(23, 107, 91, 0.2);
         }
 
         .card {
-            padding: 22px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(24, 49, 39, 0.04);
+            padding: 26px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
         }
 
         #map {
-            height: min(62vh, 580px);
-            min-height: 380px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(24, 49, 39, 0.07);
+            height: min(70vh, 680px);
+            min-height: 500px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
         }
 
+        .map-status { border-radius: var(--radius-md); font-size: 13px; }
+        .heat-map-legend { border-radius: var(--radius-md); }
+
         .gps-btn {
+            min-height: 48px;
             color: var(--primary-color);
             background: var(--surface-strong);
             border-color: var(--border-color);
-            border-radius: 6px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
         }
 
         .gps-btn:hover { background: var(--surface-soft); }
 
+        .location-mode-options { gap: 12px 22px; margin: 12px 0 4px; }
+        .location-mode-option { min-height: 40px; font-size: 14px; }
+        .location-mode-option input { width: 18px; height: 18px; }
+        .location-status { font-size: 13px; }
+
         input, select {
-            border-radius: 6px;
+            min-height: 48px;
+            border-radius: var(--radius-md);
             background: var(--surface-alt);
             color: var(--text-main);
+            font-size: 15px;
         }
 
         input:focus, select:focus {
-            border-color: #4a9a7f;
-            box-shadow: 0 0 0 3px rgba(74, 154, 127, 0.14);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(23, 107, 91, 0.14);
+        }
+
+        input[type="radio"], input[type="checkbox"] {
+            accent-color: var(--primary-color);
         }
 
         .main-submit {
-            background: #d95738;
-            border-radius: 6px;
-            box-shadow: 0 4px 10px rgba(217, 87, 56, 0.2);
+            min-height: 50px;
+            background: var(--accent-color);
+            border-radius: var(--radius-md);
+            box-shadow: 0 4px 10px rgba(201, 79, 49, 0.18);
+            font-size: 16px;
         }
 
         .main-submit:hover {
-            background: #c94a2d;
-            box-shadow: 0 6px 14px rgba(217, 87, 56, 0.24);
+            background: #b94429;
+            box-shadow: 0 6px 14px rgba(201, 79, 49, 0.24);
         }
 
         .timeline-controls {
-            padding: 14px 16px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(24, 49, 39, 0.04);
+            padding: 18px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
         }
 
+        .controls-row { gap: 14px; }
+        .control-group { gap: 10px; }
+        .control-label { font-size: 13px; }
         .filter-select {
+            min-height: 44px;
+            padding: 8px 12px;
             background: var(--surface-alt);
             border-color: var(--border-color);
-            border-radius: 6px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
         }
 
         .sns-post {
-            padding: 18px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(24, 49, 39, 0.04);
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
         }
 
+        .sns-post:hover { border-color: #c6d9cd; }
         .sns-avatar { background: linear-gradient(135deg, #8db6a0, #527f6b); }
-        .location-tag { color: #176b5b; background: #e8f2ea; border-radius: 5px; }
-        .heat-badge { background: #fff1e6; border-radius: 5px; }
-        .section-title { font-size: 15px; }
-        .info-box { background: #f1f6f1; border-radius: 6px; }
+        .user-name { font-size: 15px; }
+        .user-id, .post-time { font-size: 13px; }
+        .sns-body { font-size: 15px; line-height: 1.65; }
+        .location-tag {
+            color: var(--primary-color);
+            background: var(--surface-strong);
+            border-radius: 7px;
+            font-size: 13px;
+        }
+
+        .heat-badge {
+            background: #fff3e8;
+            border-radius: 7px;
+            color: #8e3f20;
+            font-size: 13px;
+        }
+
+        .delete-form { top: 10px; right: 10px; }
+        .delete-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            font-size: 24px;
+        }
+        .delete-btn:hover { background: #fff1ed; }
+
+        .section-title { font-size: 17px; }
+        .form-intro {
+            margin: -8px 0 20px;
+            color: var(--text-sub);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .setting-item { gap: 18px; }
+        .setting-label { font-size: 15px; }
+        .setting-desc { font-size: 13px; line-height: 1.5; }
+        .form-notice {
+            padding: 13px 16px;
+            border: 1px solid transparent;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .form-notice.success {
+            color: #176b45;
+            background: #edf8f0;
+            border-color: #c9e8d2;
+        }
+        .form-notice.error {
+            color: #a63e2a;
+            background: #fff1ed;
+            border-color: #f3c9bd;
+        }
+        .admin-status { font-size: 14px; }
+
+        .info-box {
+            background: var(--surface-soft);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+        }
 
         .load-more-btn {
+            min-height: 46px;
+            padding: 10px 30px;
             border-color: var(--border-color);
-            border-radius: 6px;
+            border-radius: var(--radius-md);
             color: var(--primary-color);
             background: var(--card-bg);
+            font-size: 14px;
         }
 
-        .load-more-btn:hover { background: var(--primary-color); }
+        .load-more-btn:hover {
+            background: var(--primary-color);
+            box-shadow: 0 4px 12px rgba(23, 107, 91, 0.18);
+        }
+
+        button, select, input { -webkit-tap-highlight-color: transparent; }
+        button:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 3px solid rgba(23, 107, 91, 0.3);
+            outline-offset: 2px;
+        }
 
         @keyframes content-enter {
             from { opacity: 0; transform: translateY(8px); }
@@ -680,26 +778,39 @@
             animation: content-enter 320ms ease-out both;
         }
 
-        @media (max-width: 640px) {
-            .container { width: min(100% - 28px, 520px); margin-top: 72px; }
-            .weather-panel { grid-template-columns: 1fr; gap: 16px; padding: 18px; }
+        @media (max-width: 720px) {
+            .container { width: min(100% - 32px, 560px); margin-top: 78px; }
+            .weather-panel { grid-template-columns: 1fr; gap: 18px; padding: 20px; }
             .main-weather { text-align: center; }
-            .cities-weather { gap: 5px; }
-            .city-card { padding: 9px 3px; }
-            .city-name { font-size: 10px; }
-            .city-temp { font-size: 12px; }
-            .card { padding: 18px; }
-            .controls-row { gap: 8px; }
-            .control-group { gap: 5px; }
-            .control-label { font-size: 11px; }
-            .filter-select { padding: 8px 5px; font-size: 11px; }
+            .cities-weather { gap: 7px; }
+            .city-card { padding: 11px 5px; }
+            .city-name { font-size: 11px; }
+            .city-temp { font-size: 14px; }
+            .card { padding: 20px; }
+            #map { height: 62vh; min-height: 440px; }
         }
 
-        @media (max-width: 420px) {
-            .tab-button { font-size: 11px; padding: 9px 2px; }
-            .controls-row { align-items: stretch; }
+        @media (max-width: 520px) {
+            header { min-height: 58px; font-size: 16px; }
+            .container { width: calc(100% - 24px); margin-top: 72px; }
+            .tabs { gap: 3px; padding: 4px; }
+            .tab-button { min-height: 44px; padding: 9px 3px; font-size: 12px; }
+            .location-mode-options { flex-direction: column; align-items: flex-start; gap: 4px; }
+            #manualLocationFields { flex-wrap: wrap; gap: 0 !important; }
+            #manualLocationFields select { flex: 1 1 145px; }
+            .controls-row { flex-direction: column; align-items: stretch; gap: 8px; }
             .control-group { min-width: 0; }
-            .control-label { white-space: normal; }
+            .control-label { min-width: 82px; white-space: nowrap; }
+            .filter-select { min-width: 0; }
+            .sns-post { gap: 10px; padding: 16px 14px; }
+            .sns-avatar { width: 36px; height: 36px; }
+            .sns-avatar::before { left: 11px; }
+            .sns-avatar::after { left: 4px; }
+            .sns-header { align-items: flex-start; flex-wrap: wrap; gap: 4px 7px; padding-right: 28px; }
+            .post-time { width: 100%; margin-left: 0; padding-right: 0; }
+            .delete-form { top: 8px; right: 8px; }
+            .delete-btn { width: 40px; height: 40px; }
+            .setting-item { align-items: flex-start; }
             .heat-map-legend {
                 left: 8px;
                 bottom: 8px;
@@ -712,231 +823,849 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; }
         }
+
+        :root {
+            --primary-color: #262626;
+            --primary-gradient: #262626;
+            --accent-color: #e85d3f;
+            --bg-color: #f7f7f7;
+            --card-bg: #ffffff;
+            --text-main: #202124;
+            --text-sub: #73777d;
+            --border-color: #e5e7eb;
+            --surface-soft: #f6f7f8;
+            --surface-alt: #fafafa;
+            --surface-strong: #fff1ec;
+            --radius-lg: 12px;
+            --radius-md: 8px;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 68px 0 40px;
+            background: var(--bg-color);
+            font-family: "DM Sans", "Noto Sans JP", sans-serif;
+        }
+
+        header {
+            position: fixed;
+            inset: 0 0 auto;
+            height: 62px;
+            padding: 0 24px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--card-bg);
+            box-shadow: none;
+            text-align: left;
+            z-index: 1100;
+        }
+
+        .header-inner {
+            width: min(100%, 1380px);
+            height: 100%;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 220px minmax(0, 1fr) 300px;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--text-main);
+            font-size: 20px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .header-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: var(--accent-color);
+            font-size: 17px;
+        }
+
+        .header-tagline {
+            color: var(--text-sub);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .header-profile {
+            justify-self: end;
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 6px 10px 6px 6px;
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            background: var(--card-bg);
+            color: var(--text-main);
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .header-profile:hover { background: var(--surface-soft); }
+
+        .profile-avatar, .sns-avatar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #fbe4dc;
+            color: #a64b34;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .header-profile .profile-avatar { width: 30px; height: 30px; font-size: 14px; }
+
+        .container {
+            width: min(100% - 48px, 1380px);
+            max-width: none;
+            margin: 18px auto 0;
+        }
+
+        .app-shell {
+            display: grid;
+            grid-template-columns: 220px minmax(0, 640px) 300px;
+            align-items: start;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 82px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            background: transparent;
+        }
+
+        .tab-button {
+            display: flex;
+            align-items: center;
+            min-height: 48px;
+            padding: 0 16px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-main);
+            text-align: left;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .tab-button:hover { background: #ededed; color: var(--text-main); }
+        .tab-button.active {
+            background: #f0f0f0;
+            color: var(--text-main);
+            box-shadow: none;
+            font-weight: 750;
+        }
+
+        .tab-button .nav-icon {
+            width: 32px;
+            margin-right: 10px;
+            font-size: 19px;
+            text-align: center;
+        }
+
+        .sidebar-compose {
+            width: 100%;
+            min-height: 48px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--accent-color);
+            color: #fff;
+            cursor: pointer;
+            font: inherit;
+            font-weight: 700;
+        }
+
+        .sidebar-compose:hover, .main-submit:hover { background: #d84f32; }
+
+        .sidebar-note {
+            padding: 16px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-sub);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .feed-column { min-width: 0; }
+        .right-rail { position: sticky; top: 80px; display: grid; gap: 14px; }
+
+        .weather-panel, .rail-card, .card, .timeline-controls {
+            margin: 0 0 14px;
+            padding: 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--card-bg);
+            box-shadow: none;
+            color: var(--text-main);
+        }
+
+        .weather-panel { display: block; }
+        .main-weather {
+            padding: 0 0 14px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
+        }
+
+        .weather-heading { color: var(--text-sub); font-size: 12px; font-weight: 600; }
+        .temp-value { margin: 3px 0; color: var(--accent-color); font-size: 42px; line-height: 1.15; }
+        .temp-unit { color: var(--text-sub); font-size: 18px; }
+        .weather-loc { font-size: 13px; }
+
+        .cities-weather {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0 10px;
+            margin-top: 8px;
+        }
+
+        .city-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border: 0;
+            border-bottom: 1px solid var(--border-color);
+            border-radius: 0;
+            background: transparent;
+        }
+
+        .city-card:hover { background: transparent; }
+        .city-name { font-size: 12px; }
+        .city-temp { margin: 0; font-size: 13px; }
+
+        .rail-card { padding: 16px; }
+        .rail-title { margin: 0 0 12px; font-size: 14px; font-weight: 750; }
+        .rail-profile-row { display: flex; align-items: center; gap: 10px; }
+        .rail-profile-name { overflow-wrap: anywhere; font-size: 14px; font-weight: 700; }
+        .rail-profile-sub { margin-top: 3px; color: var(--text-sub); font-size: 12px; }
+        .rail-link {
+            display: block;
+            width: 100%;
+            margin-top: 12px;
+            padding: 9px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 7px;
+            background: var(--card-bg);
+            color: var(--text-main);
+            text-align: center;
+            cursor: pointer;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        .rail-link:hover { background: var(--surface-soft); }
+        .heat-guide { display: grid; gap: 8px; }
+        .heat-guide-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+        .heat-guide-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--heat-color); }
+        .rail-copy { margin: 0; color: var(--text-sub); font-size: 12px; line-height: 1.7; }
+
+        .form-notice { margin: 0 0 12px; }
+
+        .composer-card {
+            margin-bottom: 0;
+            padding: 18px;
+            border-bottom: 0;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .composer-top { display: flex; gap: 12px; align-items: flex-start; }
+        .composer-main { min-width: 0; flex: 1; }
+        .composer-title { margin: 2px 0 5px; font-size: 17px; font-weight: 750; }
+        .form-intro { margin: 0 0 15px; color: var(--text-sub); font-size: 13px; }
+        .composer-form strong { display: block; font-size: 13px; }
+        .location-mode-options { gap: 8px 16px; margin: 8px 0; }
+        .location-mode-option { min-height: 34px; font-size: 13px; }
+        .location-status { min-height: 1.2em; margin: 5px 0; font-size: 12px; }
+        input, select {
+            min-height: 42px;
+            margin-top: 8px;
+            padding: 9px 11px;
+            border: 1px solid var(--border-color);
+            border-radius: 7px;
+            background: var(--surface-alt);
+            font-size: 14px;
+        }
+
+        input:focus, select:focus { border-color: #b7aaa4; box-shadow: 0 0 0 2px rgba(232, 93, 63, 0.1); }
+        input[type="radio"], input[type="checkbox"] { min-height: 0; accent-color: var(--accent-color); }
+        #manualLocationFields { gap: 8px !important; }
+        #manualLocationFields select { min-width: 0; flex: 1; }
+        .gps-btn {
+            min-height: 40px;
+            margin: 6px 0;
+            padding: 8px 12px;
+            border: 1px solid #f1c8bb;
+            border-radius: 7px;
+            background: #fff5f1;
+            color: #a8462f;
+            font-size: 13px;
+        }
+
+        .main-submit {
+            min-height: 42px;
+            margin-top: 12px;
+            padding: 10px 18px;
+            border-radius: 7px;
+            background: var(--accent-color);
+            box-shadow: none;
+            font-size: 14px;
+        }
+
+        .composer-submit-row { display: flex; justify-content: flex-end; }
+        .composer-submit-row .main-submit { width: auto; }
+        .timeline-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 17px 18px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+        }
+
+        .timeline-heading h2 { margin: 0; font-size: 17px; }
+        .timeline-heading p { margin: 4px 0 0; color: var(--text-sub); font-size: 12px; }
+        .timeline-controls {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 8px;
+            padding: 12px 16px;
+            border-top: 0;
+            border-radius: 0;
+        }
+
+        .controls-row { display: contents; }
+        .control-group { min-width: 0; display: grid; gap: 3px; }
+        .control-label { font-size: 11px; }
+        .filter-select { min-height: 38px; margin: 0; font-size: 12px; }
+        .sns-post {
+            margin: 0;
+            padding: 17px 18px;
+            border: 1px solid var(--border-color);
+            border-top: 0;
+            border-radius: 0;
+            box-shadow: none;
+            gap: 11px;
+        }
+
+        .sns-post:hover { border-color: var(--border-color); background: #fdfdfd; box-shadow: none; }
+        .sns-avatar { width: 40px; height: 40px; background: #fbe4dc; color: #a64b34; }
+        .sns-avatar::before, .sns-avatar::after { display: none; }
+        .sns-avatar::before {
+            display: flex;
+            content: "人";
+            position: static;
+            width: auto;
+            height: auto;
+            background: none;
+        }
+        .sns-content { min-width: 0; }
+        .sns-header { flex-wrap: wrap; gap: 4px 7px; padding-right: 24px; }
+        .user-name { font-size: 14px; }
+        .user-id, .post-time { font-size: 12px; }
+        .post-time { margin-left: 0; padding-right: 0; }
+        .sns-body { margin: 9px 0; font-size: 15px; line-height: 1.6; }
+        .heat-badge {
+            padding: 3px 9px;
+            border-radius: 5px;
+            background: #fff0e9;
+            color: #a1432c;
+            font-size: 13px;
+        }
+
+        .location-tag {
+            max-width: 100%;
+            padding: 4px 8px;
+            border-radius: 5px;
+            background: var(--surface-soft);
+            color: #555b61;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .delete-form { top: 8px; right: 8px; }
+        .delete-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            color: #8a8f95;
+            font-size: 22px;
+        }
+        .delete-btn:hover { background: #fff1ed; color: var(--accent-color); }
+        .more-load-container { margin: 0; padding: 18px; border: 1px solid var(--border-color); border-top: 0; background: var(--card-bg); }
+        .load-more-btn { min-height: 40px; padding: 8px 20px; border-radius: 6px; font-size: 13px; }
+
+        #map {
+            height: min(72vh, 720px);
+            min-height: 520px;
+            border: 1px solid var(--border-color);
+            border-radius: 0 0 10px 10px;
+            box-shadow: none;
+        }
+
+        #map-tab .map-heading {
+            padding: 17px 18px;
+            border: 1px solid var(--border-color);
+            border-bottom: 0;
+            border-radius: 10px 10px 0 0;
+            background: var(--card-bg);
+        }
+
+        .map-heading h2 { margin: 0; font-size: 17px; }
+        .map-heading p { margin: 5px 0 0; color: var(--text-sub); font-size: 13px; }
+        .heat-map-legend { border-radius: 6px; }
+        .settings-grid { display: grid; gap: 12px; }
+        .settings-grid .card { margin: 0; padding: 20px; }
+        .settings-profile-head { display: flex; align-items: center; gap: 13px; margin-bottom: 18px; }
+        .settings-profile-head .profile-avatar { width: 52px; height: 52px; font-size: 21px; }
+        .settings-profile-head h2 { margin: 0; font-size: 18px; }
+        .settings-profile-head p { margin: 4px 0 0; color: var(--text-sub); font-size: 13px; }
+        .section-title { margin-bottom: 14px; font-size: 16px; }
+        .setting-item { gap: 12px; }
+        .setting-label { font-size: 14px; }
+        .setting-desc { font-size: 12px; }
+        .info-box { border-radius: 7px; }
+
+        .mobile-nav { display: none; }
+        .tab-content.active { animation: none; }
+        button, select, input { -webkit-tap-highlight-color: transparent; }
+        button:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 2px solid rgba(232, 93, 63, 0.38);
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 1279px) {
+            .header-inner { grid-template-columns: 190px minmax(0, 1fr) 240px; gap: 20px; }
+            .container { width: min(100% - 32px, 1040px); }
+            .app-shell { grid-template-columns: 190px minmax(0, 640px); gap: 22px; }
+            .right-rail { grid-column: 2; position: static; grid-template-columns: 1fr 1fr; }
+            .right-rail .weather-panel { grid-column: 1 / -1; }
+            .weather-panel { display: grid; grid-template-columns: minmax(150px, .7fr) minmax(0, 1.3fr); gap: 16px; }
+            .main-weather { border: 0; padding: 0; }
+            .cities-weather { margin: 0; }
+        }
+
+        @media (max-width: 720px) {
+            body { padding: 60px 0 82px; }
+            header { height: 56px; padding: 0 16px; }
+            .header-inner { display: flex; justify-content: space-between; gap: 10px; }
+            .brand { font-size: 18px; }
+            .header-tagline { display: none; }
+            .header-profile { font-size: 12px; }
+            .container { width: 100%; margin: 0; }
+            .app-shell { display: flex; flex-direction: column; gap: 0; }
+            .sidebar { display: none; }
+            .feed-column { order: 2; width: 100%; }
+            .right-rail { order: 1; display: block; width: 100%; padding: 10px 12px 0; }
+            .right-rail .weather-panel { display: grid; grid-template-columns: minmax(125px, .65fr) minmax(0, 1.35fr); gap: 12px; margin: 0; padding: 12px 14px; }
+            .right-rail .rail-card { display: none; }
+            .main-weather { text-align: left; }
+            .temp-value { font-size: 34px; }
+            .temp-unit { font-size: 15px; }
+            .weather-heading { font-size: 11px; }
+            .weather-loc { font-size: 11px; }
+            .cities-weather { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; }
+            .city-card { padding: 4px 0; }
+            .city-name { font-size: 10px; }
+            .city-temp { font-size: 11px; }
+            .feed-column > .form-notice { margin: 10px 12px 0; }
+            .mobile-nav {
+                position: fixed;
+                inset: auto 0 0;
+                z-index: 1200;
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                padding: 6px 8px max(6px, env(safe-area-inset-bottom));
+                border-top: 1px solid var(--border-color);
+                background: var(--card-bg);
+            }
+
+            .mobile-nav .tab-button {
+                min-height: 54px;
+                padding: 4px 2px;
+                flex-direction: column;
+                justify-content: center;
+                gap: 2px;
+                border-radius: 6px;
+                font-size: 10px;
+            }
+
+            .mobile-nav .tab-button .nav-icon { width: auto; margin: 0; font-size: 19px; line-height: 1.1; }
+            .mobile-nav .tab-button.active { color: var(--accent-color); background: transparent; }
+            .composer-card { padding: 16px 14px; border-radius: 0; }
+            .timeline-heading { padding: 14px; border-right: 0; border-left: 0; }
+            .timeline-controls { padding: 10px 12px; border-right: 0; border-left: 0; }
+            .sns-post { padding: 15px 14px; border-right: 0; border-left: 0; }
+            .more-load-container { border-right: 0; border-left: 0; }
+            #map-tab .map-heading { padding: 14px; border-right: 0; border-left: 0; border-radius: 0; }
+            #map { height: 64vh; min-height: 420px; border-right: 0; border-left: 0; border-radius: 0; }
+            .settings-grid { padding: 12px; }
+            .settings-grid .card { padding: 17px; }
+            .heat-map-legend { max-width: calc(100% - 16px); grid-template-columns: repeat(2, max-content); }
+        }
+
+        @media (max-width: 420px) {
+            .right-rail .weather-panel { grid-template-columns: 1fr; gap: 6px; }
+            .main-weather { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; }
+            .weather-heading { width: 100%; }
+            .temp-value { font-size: 30px; }
+            .weather-loc { margin-left: auto; }
+            .cities-weather { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+            .city-card { display: block; text-align: center; }
+            .city-name, .city-temp { font-size: 10px; }
+            .timeline-controls { grid-template-columns: 1fr; }
+            #manualLocationFields { flex-wrap: wrap; }
+            #manualLocationFields select { flex-basis: 100%; }
+            .sns-avatar { width: 34px; height: 34px; }
+            .sns-header { padding-right: 22px; }
+            .user-id { display: none; }
+            .post-time { width: 100%; }
+            .delete-btn { width: 34px; height: 34px; }
+        }
     </style>
 </head>
 <body data-current-user-id="{{ current_user_id }}">
 <header>
-    <div class="header-icon">❄️</div>
-    <span>HotSNS 暑さ共有マップ</span>
+    <div class="header-inner">
+        <a class="brand" href="#" onclick="openTab('post-tab', document.querySelector('.desktop-nav [data-tab-target=&quot;post-tab&quot;]')); return false;">
+            <span class="header-icon">☀</span>
+            <span>HotSNS</span>
+        </a>
+        <span class="header-tagline">みんなの体感で、暑さに備える。</span>
+        <button class="header-profile" type="button"
+                onclick="openTab('settings-tab', document.querySelector('.desktop-nav [data-tab-target=&quot;settings-tab&quot;]'))">
+            <span class="profile-avatar">人</span>
+            <span>{{ profile_name or 'プロフィール' }}</span>
+        </button>
+    </div>
 </header>
 
 <div class="container">
-    <div class="weather-panel">
-        <div class="main-weather">
-            <h3 style="margin:0; font-size: 12px; color: var(--text-sub); font-weight: 700;">📍 選択中のエリアの気温</h3>
-            <div id="current-temp" class="temp-value">--<span class="temp-unit">°C</span></div>
-            <p id="weather-location" class="weather-loc">東京都心</p>
-        </div>
-        <div class="cities-weather">
-            <div class="city-card"><p class="city-name">札幌</p><p class="city-temp" id="temp-sapporo">--°C</p></div>
-            <div class="city-card"><p class="city-name">仙台</p><p class="city-temp" id="temp-sendai">--°C</p></div>
-            <div class="city-card"><p class="city-name">名古屋</p><p class="city-temp" id="temp-nagoya">--°C</p></div>
-            <div class="city-card"><p class="city-name">大阪</p><p class="city-temp" id="temp-osaka">--°C</p></div>
-            <div class="city-card"><p class="city-name">福岡</p><p class="city-temp" id="temp-fukuoka">--°C</p></div>
-        </div>
-    </div>
-
-    {% for category, message in get_flashed_messages(with_categories=true) %}
-    <p class="form-notice {{ category }}" role="status">{{ message }}</p>
-    {% endfor %}
-
-    <div class="tabs">
-        <button class="tab-button active" onclick="openTab('post-tab', this)">タイムライン</button>
-        <button class="tab-button" onclick="openTab('map-tab', this)">暑さマップ</button>
-        <button class="tab-button" onclick="openTab('settings-tab', this)">設定</button>
-        <button class="tab-button" onclick="openTab('about-tab', this)">概要</button>
-    </div>
-
-    <!-- 1. タイムラインタブ -->
-    <div id="post-tab" class="tab-content active">
-        <div class="card">
-            <form method="POST" action="{{ url_for('add_post') }}">
-                <strong>投稿場所</strong>
-                <div class="location-mode-options">
-                    <label class="location-mode-option">
-                        <input type="radio" name="location_mode_choice" value="current">
-                        現在地を使う
-                    </label>
-                    <label class="location-mode-option">
-                        <input type="radio" name="location_mode_choice" value="manual" checked>
-                        都道府県・市町村を指定する
-                    </label>
-                </div>
-                <input type="hidden" name="location_mode" id="locationMode" value="manual">
-                <input type="hidden" name="latitude" id="latitudeInput">
-                <input type="hidden" name="longitude" id="longitudeInput">
-                <button type="button" class="gps-btn" id="getCurrentLocationButton"
-                        onclick="fetchCurrentLocation()" hidden>
-                    <span>📍</span> 現在地を取得
+    <div class="app-shell">
+        <aside class="sidebar" aria-label="メインナビゲーション">
+            <nav class="tabs desktop-nav" aria-label="メインメニュー">
+                <button class="tab-button active" data-tab-target="post-tab" onclick="openTab('post-tab', this)">
+                    <span class="nav-icon">⌂</span>ホーム
                 </button>
-                <p id="locationStatus" class="location-status" role="status" aria-live="polite">
-                    現在地を使う場合は、ボタンを押して位置情報を取得してください。
-                </p>
-                <div id="manualLocationFields" style="display: flex; gap: 10px;">
-                    <select name="prefecture" id="prefectureSelect" onchange="populateCities()" required>
-                        <option value="">都道府県を選択</option>
-                        {% for pref in prefectures %}
-                        <option value="{{ pref }}">{{ pref }}</option>
-                        {% endfor %}
-                    </select>
-                    <select name="city" id="citySelect" required><option value="">市町村を選択</option></select>
+                <button class="tab-button" data-tab-target="map-tab" onclick="openTab('map-tab', this)">
+                    <span class="nav-icon">⌖</span>暑さマップ
+                </button>
+                <button class="tab-button" data-tab-target="settings-tab" onclick="openTab('settings-tab', this)">
+                    <span class="nav-icon">◉</span>プロフィール
+                </button>
+                <button class="tab-button" data-tab-target="about-tab" onclick="openTab('about-tab', this)">
+                    <span class="nav-icon">ⓘ</span>HotSNSについて
+                </button>
+            </nav>
+            <button class="sidebar-compose" type="button" onclick="openComposer(this)">暑さを投稿する</button>
+            <div class="sidebar-note">今日の体感を共有して、地域のみんなで熱中症対策。</div>
+        </aside>
+
+        <main class="feed-column">
+            {% for category, message in get_flashed_messages(with_categories=true) %}
+            <p class="form-notice {{ category }}" role="status">{{ message }}</p>
+            {% endfor %}
+
+            <div id="post-tab" class="tab-content active">
+                <section class="card composer-card" id="composerCard">
+                    <div class="composer-top">
+                        <span class="profile-avatar" aria-hidden="true">人</span>
+                        <div class="composer-main">
+                            <h1 class="composer-title">いまの暑さをシェア</h1>
+                            <p class="form-intro">あなたの体感が、誰かの熱中症対策になります。</p>
+                            <form class="composer-form" method="POST" action="{{ url_for('add_post') }}">
+                                <strong>投稿する場所</strong>
+                                <div class="location-mode-options">
+                                    <label class="location-mode-option">
+                                        <input type="radio" name="location_mode_choice" value="current">
+                                        現在地を使う
+                                    </label>
+                                    <label class="location-mode-option">
+                                        <input type="radio" name="location_mode_choice" value="manual" checked>
+                                        地域を選ぶ
+                                    </label>
+                                </div>
+                                <input type="hidden" name="location_mode" id="locationMode" value="manual">
+                                <input type="hidden" name="latitude" id="latitudeInput">
+                                <input type="hidden" name="longitude" id="longitudeInput">
+                                <button type="button" class="gps-btn" id="getCurrentLocationButton"
+                                        onclick="fetchCurrentLocation()" hidden>
+                                    <span>📍</span> 現在地を取得
+                                </button>
+                                <p id="locationStatus" class="location-status" role="status" aria-live="polite">
+                                    現在地を使う場合は、位置情報を取得してください。
+                                </p>
+                                <div id="manualLocationFields" style="display: flex; gap: 10px;">
+                                    <select name="prefecture" id="prefectureSelect" onchange="populateCities()" required aria-label="都道府県">
+                                        <option value="">都道府県を選択</option>
+                                        {% for pref in prefectures %}
+                                        <option value="{{ pref }}">{{ pref }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <select name="city" id="citySelect" required aria-label="市区町村">
+                                        <option value="">市区町村を選択</option>
+                                    </select>
+                                </div>
+                                <input name="address_detail" id="addressDetail" placeholder="場所の補足（任意）" aria-label="場所の補足">
+                                <select name="heat" required aria-label="いまの体感">
+                                    <option value="">いまの体感を選ぶ</option>
+                                    <option value="🧊 涼しい">🧊 涼しい</option>
+                                    <option value="😊 普通">😊 普通</option>
+                                    <option value="😓 少し暑い">😓 少し暑い</option>
+                                    <option value="🥵 かなり暑い">🥵 かなり暑い</option>
+                                    <option value="👿 危険な暑さ">👿 危険な暑さ</option>
+                                </select>
+                                <div class="composer-submit-row">
+                                    <button type="submit" class="main-submit">投稿する</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="timeline-heading" aria-labelledby="timelineTitle">
+                    <div>
+                        <h2 id="timelineTitle">タイムライン</h2>
+                        <p>みんなの最新の暑さレポート</p>
+                    </div>
+                </section>
+                <div class="timeline-controls" aria-label="投稿の並び替えと絞り込み">
+                    <div class="controls-row">
+                        <div class="control-group">
+                            <label class="control-label" for="sortSelect">並び替え</label>
+                            <select id="sortSelect" class="filter-select" onchange="applyFiltersAndSort()">
+                                <option value="time-desc">新しい順</option>
+                                <option value="time-asc">古い順</option>
+                                <option value="pref-asc">地域：北から</option>
+                                <option value="pref-desc">地域：南から</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="controls-row">
+                        <div class="control-group">
+                            <label class="control-label" for="filterPrefSelect">地域</label>
+                            <select id="filterPrefSelect" class="filter-select" onchange="applyFiltersAndSort()">
+                                <option value="all">すべての都道府県</option>
+                                {% for pref in prefectures %}
+                                <option value="{{ pref }}">{{ pref }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label class="control-label" for="filterHeatSelect">体感</label>
+                            <select id="filterHeatSelect" class="filter-select" onchange="applyFiltersAndSort()">
+                                <option value="all">すべての体感</option>
+                                <option value="🧊 涼しい">🧊 涼しい</option>
+                                <option value="😊 普通">😊 普通</option>
+                                <option value="😓 少し暑い">😓 少し暑い</option>
+                                <option value="🥵 かなり暑い">🥵 かなり暑い</option>
+                                <option value="👿 危険な暑さ">👿 危険な暑さ</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
-                <input name="address_detail" id="addressDetail" placeholder="詳細な場所・建物名など (任意)">
-                <select name="heat" required>
-                    <option value="">今のリアルな体感温度は？</option>
-                    <option value="🧊 涼しい">🧊 涼しい</option>
-                    <option value="😊 普通">😊 普通</option>
-                    <option value="😓 少し暑い">😓 少し暑い</option>
-                    <option value="🥵 かなり暑い">🥵 かなり暑い</option>
-                    <option value="👿 危険な暑さ">👿 危険な暑さ</option>
-                </select>
-                <button type="submit" class="main-submit">報告をつぶやく</button>
-            </form>
-        </div>
-        <div class="timeline-controls">
-            <div class="controls-row">
-                <div class="control-group">
-                    <span class="control-label">並び替え:</span>
-                    <select id="sortSelect" class="filter-select" onchange="applyFiltersAndSort()">
-                        <option value="time-desc">日時：新しい順</option>
-                        <option value="time-asc">日時：古い順</option>
-                        <option value="pref-asc">地域：北から順</option>
-                        <option value="pref-desc">地域：南から順</option>
-                    </select>
+                <div class="timeline" id="postsContainer"></div>
+                <div class="more-load-container">
+                    <button class="load-more-btn" id="loadMoreBtn" onclick="loadMorePosts()">もっと見る</button>
                 </div>
             </div>
-            <div class="controls-row">
-                <div class="control-group">
-                    <span class="control-label">府県絞込:</span>
-                    <select id="filterPrefSelect" class="filter-select" onchange="applyFiltersAndSort()">
-                        <option value="all">すべての都道府県</option>
-                        {% for pref in prefectures %}
-                        <option value="{{ pref }}">{{ pref }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="control-group">
-                    <span class="control-label">体感絞込:</span>
-                    <select id="filterHeatSelect" class="filter-select" onchange="applyFiltersAndSort()">
-                        <option value="all">すべての体感</option>
-                        <option value="🧊 涼しい">🧊 涼しい</option>
-                        <option value="😊 普通">😊 普通</option>
-                        <option value="😓 少し暑い">😓 少し暑い</option>
-                        <option value="🥵 かなり暑い">🥵 かなり暑い</option>
-                        <option value="👿 危険な暑さ">👿 危険な暑さ</option>
-                    </select>
+
+            <div id="map-tab" class="tab-content">
+                <section class="map-heading">
+                    <h2>暑さマップ</h2>
+                    <p>マーカーを選ぶと、場所と体感を確認できます。</p>
+                </section>
+                <div id="map" role="application" aria-label="投稿された暑さ情報の地図">
+                    <div id="mapStatus" class="map-status" role="status" aria-live="polite" hidden></div>
+                    <div class="heat-map-legend" aria-label="暑さマーカーの色">
+                        <span class="heat-map-legend-item"><span class="heat-map-legend-dot" style="--legend-color:#1687d9"></span>涼しい</span>
+                        <span class="heat-map-legend-item"><span class="heat-map-legend-dot" style="--legend-color:#23945a"></span>普通</span>
+                        <span class="heat-map-legend-item"><span class="heat-map-legend-dot" style="--legend-color:#d6a000"></span>少し暑い</span>
+                        <span class="heat-map-legend-item"><span class="heat-map-legend-dot" style="--legend-color:#e56b18"></span>かなり暑い</span>
+                        <span class="heat-map-legend-item"><span class="heat-map-legend-dot" style="--legend-color:#d93645"></span>危険な暑さ</span>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="timeline" id="postsContainer"></div>
-        <div class="more-load-container">
-            <button class="load-more-btn" id="loadMoreBtn" onclick="loadMorePosts()">もっと見る</button>
-        </div>
-    </div>
 
-    <!-- 2. 暑さマップタブ -->
-    <div id="map-tab" class="tab-content">
-        <div id="map" role="application" aria-label="投稿された暑さ情報の地図">
-            <div id="mapStatus" class="map-status" role="status" aria-live="polite" hidden></div>
-            <div class="heat-map-legend" aria-label="暑さマーカーの色">
-                <span class="heat-map-legend-item"><span class="heat-map-legend-dot" style="--legend-color:#1687d9"></span>涼しい</span>
-                <span class="heat-map-legend-item"><span class="heat-map-legend-dot" style="--legend-color:#23945a"></span>普通</span>
-                <span class="heat-map-legend-item"><span class="heat-map-legend-dot" style="--legend-color:#d6a000"></span>少し暑い</span>
-                <span class="heat-map-legend-item"><span class="heat-map-legend-dot" style="--legend-color:#e56b18"></span>かなり暑い</span>
-                <span class="heat-map-legend-item"><span class="heat-map-legend-dot" style="--legend-color:#d93645"></span>危険な暑さ</span>
-            </div>
-        </div>
-    </div>
+            <div id="settings-tab" class="tab-content">
+                <div class="settings-grid">
+                    <section class="card">
+                        <div class="settings-profile-head">
+                            <span class="profile-avatar" aria-hidden="true">人</span>
+                            <div>
+                                <h2>プロフィール</h2>
+                                <p>HotSNSで表示する名前を設定します。</p>
+                            </div>
+                        </div>
+                        <form method="POST" action="{{ url_for('update_profile') }}">
+                            <label class="setting-label" for="displayName">表示名</label>
+                            <input id="displayName" name="display_name" type="text" maxlength="40"
+                                   value="{{ profile_name }}" placeholder="未設定の場合は自動の名前で表示します">
+                            <button type="submit" class="main-submit">プロフィールを保存</button>
+                        </form>
+                    </section>
 
-    <!-- 3. 設定タブ -->
-    <div id="settings-tab" class="tab-content">
-        <div class="card">
-            <h3 class="section-title">👤 プロフィール</h3>
-            <form method="POST" action="{{ url_for('update_profile') }}">
-                <label class="setting-label" for="displayName">表示名</label>
-                <input id="displayName" name="display_name" type="text" maxlength="40"
-                       value="{{ profile_name }}" placeholder="未設定の場合は自動の名前で表示します">
-                <button type="submit" class="main-submit">プロフィールを保存</button>
-            </form>
-        </div>
+                    <section class="card">
+                        <h3 class="section-title">🔐 管理者機能</h3>
+                        {% if is_admin %}
+                        <p class="admin-status" role="status">管理者としてログイン中です。他のユーザーの投稿を削除できます。</p>
+                        <form method="POST" action="{{ url_for('admin_logout') }}">
+                            <button type="submit" class="main-submit">管理者ログアウト</button>
+                        </form>
+                        {% else %}
+                        <p class="setting-desc">管理者向け。認証すると不適切な投稿を削除できます。</p>
+                        <form method="POST" action="{{ url_for('admin_login') }}">
+                            <label class="setting-label" for="adminPassword">管理者パスワード</label>
+                            <input id="adminPassword" name="password" type="password" autocomplete="current-password" required>
+                            <button type="submit" class="main-submit">管理者として認証</button>
+                        </form>
+                        {% endif %}
+                    </section>
 
-        <div class="card">
-            <h3 class="section-title">🔐 管理者権限</h3>
-            {% if is_admin %}
-            <p class="admin-status" role="status">管理者権限が有効です。他のユーザーの投稿も削除できます。</p>
-            <form method="POST" action="{{ url_for('admin_logout') }}">
-                <button type="submit" class="main-submit">管理者権限を解除</button>
-            </form>
-            {% else %}
-            <p class="setting-desc">パスワードを入力すると管理者権限を有効にできます。</p>
-            <form method="POST" action="{{ url_for('admin_login') }}">
-                <label class="setting-label" for="adminPassword">管理者パスワード</label>
-                <input id="adminPassword" name="password" type="password" autocomplete="current-password" required>
-                <button type="submit" class="main-submit">管理者として認証</button>
-            </form>
-            {% endif %}
-        </div>
-
-        <div class="card">
-            <h3 class="section-title">⚙️ アプリ設定</h3>
-            
-            <div class="setting-item">
-                <div class="setting-info">
-                    <span class="setting-label">ダークモード</span>
-                    <span class="setting-desc">画面の配色を暗いテーマに切り替えます</span>
+                    <section class="card">
+                        <h3 class="section-title">⚙️ アプリ設定</h3>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <span class="setting-label">ダークモード</span>
+                                <span class="setting-desc">画面の配色を暗いテーマに切り替えます</span>
+                            </div>
+                            <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode(this.checked)" style="width: auto; margin: 0;">
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <span class="setting-label">位置情報の自動取得</span>
+                                <span class="setting-desc">アプリ起動時に現在地の天気を自動取得します</span>
+                            </div>
+                            <input type="checkbox" id="autoGpsToggle" checked style="width: auto; margin: 0;">
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <span class="setting-label">1ページの表示件数</span>
+                                <span class="setting-desc">タイムラインで一度に読み込む件数</span>
+                            </div>
+                            <select id="pageSizeSelect" onchange="updatePageSize(this.value)" style="width: 100px; margin: 0; padding: 6px;">
+                                <option value="5" selected>5件</option>
+                                <option value="10">10件</option>
+                                <option value="20">20件</option>
+                            </select>
+                        </div>
+                    </section>
                 </div>
-                <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode(this.checked)" style="width: auto; margin: 0;">
             </div>
 
-            <div class="setting-item">
-                <div class="setting-info">
-                    <span class="setting-label">位置情報の自動取得</span>
-                    <span class="setting-desc">アプリ起動時に現在地の天気を自動取得します</span>
+            <div id="about-tab" class="tab-content">
+                <section class="card">
+                    <h3 class="section-title">ℹ️ HotSNSについて</h3>
+                    <p style="font-size: 14px; line-height: 1.6; color: var(--text-main); margin-bottom: 16px;">
+                        HotSNSは、数値上の気温だけでは分からない「実際の体感の暑さ」を共有し、熱中症予防やお出かけの参考にするためのサービスです。
+                    </p>
+                    <h4 style="font-size: 14px; margin: 12px 0 8px; color: var(--text-main);">🌡️ 体感アイコンの目安</h4>
+                    <div class="info-box" style="margin-top: 0;">
+                        ・<b>🧊 涼しい：</b> 快適・エアコン不要<br>
+                        ・<b>😊 普通：</b> 過ごしやすい気候<br>
+                        ・<b>😓 少し暑い：</b> じんわり汗ばむ程度<br>
+                        ・<b>🥵 かなり暑い：</b> 水分補給・日傘が必須<br>
+                        ・<b>👿 危険な暑さ：</b> 外出を控えるべき暑さ
+                    </div>
+                    <h4 style="font-size: 14px; margin: 16px 0 8px; color: var(--text-main);">🛠️ クレジット & 利用データ</h4>
+                    <div class="info-box" style="margin-top: 0; font-size: 12px;">
+                        ・<b>天気データ：</b> Open-Meteo API<br>
+                        ・<b>地図データ：</b> OpenStreetMap / Leaflet<br>
+                        ・<b>ジオコーディング：</b> Nominatim<br>
+                        ・<b>プロジェクト：</b> 工学探求102
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <aside class="right-rail" aria-label="地域とアカウント情報">
+            <section class="weather-panel">
+                <div class="main-weather">
+                    <div class="weather-heading">📍 選択中のエリアの気温</div>
+                    <div id="current-temp" class="temp-value">--<span class="temp-unit">°C</span></div>
+                    <p id="weather-location" class="weather-loc">東京都心</p>
                 </div>
-                <input type="checkbox" id="autoGpsToggle" checked style="width: auto; margin: 0;">
-            </div>
-
-            <div class="setting-item">
-                <div class="setting-info">
-                    <span class="setting-label">1ページの表示件数</span>
-                    <span class="setting-desc">タイムラインで一度に読み込む件数</span>
+                <div class="cities-weather" aria-label="主要都市の気温">
+                    <div class="city-card"><p class="city-name">札幌</p><p class="city-temp" id="temp-sapporo">--°C</p></div>
+                    <div class="city-card"><p class="city-name">仙台</p><p class="city-temp" id="temp-sendai">--°C</p></div>
+                    <div class="city-card"><p class="city-name">名古屋</p><p class="city-temp" id="temp-nagoya">--°C</p></div>
+                    <div class="city-card"><p class="city-name">大阪</p><p class="city-temp" id="temp-osaka">--°C</p></div>
+                    <div class="city-card"><p class="city-name">福岡</p><p class="city-temp" id="temp-fukuoka">--°C</p></div>
                 </div>
-                <select id="pageSizeSelect" onchange="updatePageSize(this.value)" style="width: 100px; margin: 0; padding: 6px;">
-                    <option value="5" selected>5件</option>
-                    <option value="10">10件</option>
-                    <option value="20">20件</option>
-                </select>
-            </div>
-        </div>
-    </div>
-
-    <!-- 4. 概要タブ -->
-    <div id="about-tab" class="tab-content">
-        <div class="card">
-            <h3 class="section-title">ℹ️ HotSNS について</h3>
-            <p style="font-size: 14px; line-height: 1.6; color: var(--text-main); margin-bottom: 16px;">
-                HotSNSは、数値上の気温だけでは分からない「実際の体感の暑さ」をリアルタイムに共有し合い、熱中症予防やお出かけの参考にするためのプラットフォームです。
-            </p>
-
-            <h4 style="font-size: 14px; margin: 12px 0 8px 0; color: var(--text-main);">🌡️ 体感アイコンの目安</h4>
-            <div class="info-box" style="margin-top: 0;">
-                ・<b>🧊 涼しい：</b> 快適・エアコン不要<br>
-                ・<b>😊 普通：</b> 過ごしやすい気候<br>
-                ・<b>😓 少し暑い：</b> じんわり汗ばむ程度<br>
-                ・<b>🥵 かなり暑い：</b> 水分補給・日傘が必須<br>
-                ・<b>👿 危険な暑さ：</b> 外出を控えるべき暑さ
-            </div>
-
-            <h4 style="font-size: 14px; margin: 16px 0 8px 0; color: var(--text-main);">🛠️ クレジット & 利用データ</h4>
-            <div class="info-box" style="margin-top: 0; font-size: 12px;">
-                ・<b>天気データ：</b> Open-Meteo API<br>
-                ・<b>地図データ：</b> OpenStreetMap / Leaflet<br>
-                ・<b>ジオコーディング：</b> Nominatim<br>
-                ・<b>プロジェクト：</b> 工学探求102
-            </div>
-        </div>
+            </section>
+            <section class="rail-card">
+                <h2 class="rail-title">あなたのプロフィール</h2>
+                <div class="rail-profile-row">
+                    <span class="profile-avatar" aria-hidden="true">人</span>
+                    <div>
+                        <div class="rail-profile-name">{{ profile_name or '暑さを共有するユーザー' }}</div>
+                        <div class="rail-profile-sub">HotSNSメンバー</div>
+                    </div>
+                </div>
+                <button class="rail-link" type="button"
+                        onclick="openTab('settings-tab', document.querySelector('.desktop-nav [data-tab-target=&quot;settings-tab&quot;]'))">
+                    プロフィールを編集
+                </button>
+            </section>
+            <section class="rail-card">
+                <h2 class="rail-title">体感レベル</h2>
+                <div class="heat-guide">
+                    <div class="heat-guide-item"><span class="heat-guide-dot" style="--heat-color:#1687d9"></span>涼しい</div>
+                    <div class="heat-guide-item"><span class="heat-guide-dot" style="--heat-color:#23945a"></span>普通</div>
+                    <div class="heat-guide-item"><span class="heat-guide-dot" style="--heat-color:#d6a000"></span>少し暑い</div>
+                    <div class="heat-guide-item"><span class="heat-guide-dot" style="--heat-color:#e56b18"></span>かなり暑い</div>
+                    <div class="heat-guide-item"><span class="heat-guide-dot" style="--heat-color:#d93645"></span>危険な暑さ</div>
+                </div>
+                <button class="rail-link" type="button" onclick="openTab('map-tab', document.querySelector('.desktop-nav [data-tab-target=&quot;map-tab&quot;]'))">
+                    マップで投稿を見る
+                </button>
+            </section>
+            <section class="rail-card">
+                <p class="rail-copy">暑さを感じたら、無理をせず水分補給と休憩を。危険な暑さの日は外出を控えましょう。</p>
+            </section>
+        </aside>
     </div>
 </div>
+
+<nav class="mobile-nav tabs" aria-label="モバイルナビゲーション">
+    <button class="tab-button active" data-tab-target="post-tab" onclick="openTab('post-tab', this)">
+        <span class="nav-icon">⌂</span>ホーム
+    </button>
+    <button class="tab-button" data-tab-target="map-tab" onclick="openTab('map-tab', this)">
+        <span class="nav-icon">⌖</span>マップ
+    </button>
+    <button class="tab-button" data-tab-target="post-tab" onclick="openComposer(this)">
+        <span class="nav-icon">＋</span>投稿
+    </button>
+    <button class="tab-button" data-tab-target="settings-tab" onclick="openTab('settings-tab', this)">
+        <span class="nav-icon">◉</span>プロフィール
+    </button>
+</nav>
 
 <script>
     const PREFECTURE_CITY_DATA = {{ prefecture_city_data|tojson }};
@@ -1015,7 +1744,7 @@
             const shortId = idNum % 10000;
             const deleteForm = IS_ADMIN || post.owner_id === CURRENT_USER_ID
                 ? `<form class="delete-form" method="POST" action="/delete/${idNum}">
-                    <button type="submit" class="delete-btn" onclick="return confirm('この投稿を削除しますか？')">×</button>
+                    <button type="submit" class="delete-btn" aria-label="投稿を削除" title="投稿を削除" onclick="return confirm('この投稿を削除しますか？')">×</button>
                 </form>`
                 : '';
             const displayName = post.display_name || chosen.name;
@@ -1177,10 +1906,12 @@
 
             const markers = typeof L.markerClusterGroup === 'function'
                 ? L.markerClusterGroup({
-                    maxClusterRadius: zoom => zoom <= 5 ? 28 : zoom <= 7 ? 36 : 44,
+                    maxClusterRadius: zoom => zoom <= 5 ? 80 : zoom <= 8 ? 64 : 48,
+                    zoomToBoundsOnClick: true,
                     spiderfyOnMaxZoom: true,
                     spiderfyDistanceMultiplier: 1.4,
                     showCoverageOnHover: false,
+                    chunkedLoading: true,
                     iconCreateFunction: cluster => {
                         const childMarkers = cluster.getAllChildMarkers();
                         const counts = new Map();
@@ -1190,10 +1921,12 @@
                         });
                         const dominantColor = [...counts.entries()]
                             .sort((a, b) => b[1] - a[1])[0][0];
+                        const childCount = cluster.getChildCount();
+                        const clusterSize = childCount >= 10000 ? 46 : childCount >= 1000 ? 40 : 36;
                         return L.divIcon({
                             className: 'heat-map-cluster',
-                            html: `<span class="heat-map-cluster__inner" style="--cluster-color:${dominantColor}">${cluster.getChildCount()}</span>`,
-                            iconSize: [42, 42]
+                            html: `<span class="heat-map-cluster__inner" style="--cluster-color:${dominantColor};--cluster-size:${clusterSize}px">${childCount}</span>`,
+                            iconSize: [clusterSize, clusterSize]
                         });
                     }
                 })
@@ -1210,8 +1943,8 @@
                         icon: L.divIcon({
                             className: 'heat-map-marker',
                             html: `<span class="heat-map-marker__inner" style="--marker-color:${heatStyle.color}">${heatStyle.label}</span>`,
-                            iconSize: [34, 34],
-                            iconAnchor: [17, 17]
+                            iconSize: [28, 28],
+                            iconAnchor: [14, 14]
                         })
                     }).bindPopup(createPostPopup(post));
                     markers.addLayer(marker);
@@ -1237,12 +1970,25 @@
 
     function openTab(tabName, elm) {
         document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
-        document.querySelectorAll(".tab-button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-button").forEach(button => {
+            button.classList.toggle("active", button.dataset.tabTarget === tabName);
+        });
         document.getElementById(tabName).classList.add("active");
-        elm.classList.add("active");
+        if (elm && !elm.dataset.tabTarget) {
+            elm.classList.add("active");
+        }
         if (tabName === 'map-tab') {
             window.setTimeout(initMap, 200);
         }
+    }
+
+    function openComposer(elm) {
+        openTab('post-tab', elm);
+        document.getElementById('composerCard').scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+        document.getElementById('addressDetail').focus({ preventScroll: true });
     }
 
     async function fetchMainWeather(lat, lon, locationName = "現在地周辺") {
