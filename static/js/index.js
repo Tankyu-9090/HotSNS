@@ -132,19 +132,18 @@ function toggleDarkMode(isDark) {
     }
 }
 
-const HEAT_MARKER_STYLES = {
-    "🧊 涼しい": { color: "#1687d9", label: "涼" },
-    "😊 普通": { color: "#23945a", label: "普" },
-    "😓 少し暑い": { color: "#d6a000", label: "暑" },
-    "🥵 かなり暑い": { color: "#e56b18", label: "強" },
-    "👿 危険な暑さ": { color: "#d93645", label: "危" }
+const HEAT_MARKER_COLORS = {
+    "🧊 涼しい": "#1687d9",
+    "😊 普通": "#23945a",
+    "😓 少し暑い": "#d6a000",
+    "🥵 かなり暑い": "#e56b18",
+    "👿 危険な暑さ": "#d93645"
 };
-const UNKNOWN_HEAT_MARKER_STYLE = { color: "#64748b", label: "?" };
 
-function getHeatMarkerStyle(heatText) {
-    return Object.prototype.hasOwnProperty.call(HEAT_MARKER_STYLES, heatText)
-        ? HEAT_MARKER_STYLES[heatText]
-        : UNKNOWN_HEAT_MARKER_STYLE;
+function getHeatMarkerColor(heatText) {
+    return Object.prototype.hasOwnProperty.call(HEAT_MARKER_COLORS, heatText)
+        ? HEAT_MARKER_COLORS[heatText]
+        : "#64748b";
 }
 
 function createPostPopup(post) {
@@ -228,26 +227,19 @@ function initMap() {
 
         const markers = typeof L.markerClusterGroup === 'function'
             ? L.markerClusterGroup({
-                maxClusterRadius: zoom => zoom <= 5 ? 80 : zoom <= 8 ? 64 : 48,
+                maxClusterRadius: zoom => zoom <= 5 ? 80 : zoom <= 8 ? 60 : zoom <= 11 ? 40 : 24,
+                disableClusteringAtZoom: 14,
                 zoomToBoundsOnClick: true,
                 spiderfyOnMaxZoom: true,
                 spiderfyDistanceMultiplier: 1.4,
                 showCoverageOnHover: false,
                 chunkedLoading: true,
                 iconCreateFunction: cluster => {
-                    const childMarkers = cluster.getAllChildMarkers();
-                    const counts = new Map();
-                    childMarkers.forEach(marker => {
-                        const color = marker.options.heatColor;
-                        counts.set(color, (counts.get(color) || 0) + 1);
-                    });
-                    const dominantColor = [...counts.entries()]
-                        .sort((a, b) => b[1] - a[1])[0][0];
                     const childCount = cluster.getChildCount();
-                    const clusterSize = childCount >= 10000 ? 46 : childCount >= 1000 ? 40 : 36;
+                    const clusterSize = childCount >= 1000 ? 44 : childCount >= 100 ? 38 : 32;
                     return L.divIcon({
                         className: 'heat-map-cluster',
-                        html: `<span class="heat-map-cluster__inner" style="--cluster-color:${dominantColor};--cluster-size:${clusterSize}px">${childCount}</span>`,
+                        html: `<span class="heat-map-cluster__inner" style="--cluster-size:${clusterSize}px">${childCount}</span>`,
                         iconSize: [clusterSize, clusterSize]
                     });
                 }
@@ -259,14 +251,13 @@ function initMap() {
             const lon = Number(post.lon);
             if (post.lat != null && post.lon != null &&
                     Number.isFinite(lat) && Number.isFinite(lon)) {
-                const heatStyle = getHeatMarkerStyle(post.heat);
+                const heatColor = getHeatMarkerColor(post.heat);
                 const marker = L.marker([lat, lon], {
-                    heatColor: heatStyle.color,
                     icon: L.divIcon({
                         className: 'heat-map-marker',
-                        html: `<span class="heat-map-marker__inner" style="--marker-color:${heatStyle.color}">${heatStyle.label}</span>`,
-                        iconSize: [28, 28],
-                        iconAnchor: [14, 14]
+                        html: `<span class="heat-map-marker__inner" style="--marker-color:${heatColor}"></span>`,
+                        iconSize: [18, 18],
+                        iconAnchor: [9, 9]
                     })
                 }).bindPopup(createPostPopup(post));
                 markers.addLayer(marker);

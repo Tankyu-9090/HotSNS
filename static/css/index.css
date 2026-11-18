@@ -160,18 +160,13 @@ header {
 }
 
 .heat-map-marker__inner {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
+    display: block;
+    width: 14px;
+    height: 14px;
+    margin: 2px;
     border: 2px solid #fff;
     border-radius: 50%;
     background: var(--marker-color);
-    color: #fff;
-    font-size: 11px;
-    font-weight: 800;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
     box-shadow: 0 1px 4px rgba(15, 23, 42, 0.4);
 }
 
@@ -188,7 +183,7 @@ header {
     height: var(--cluster-size, 36px);
     border: 2px solid rgba(255, 255, 255, 0.95);
     border-radius: 50%;
-    background: var(--cluster-color);
+    background: #333;
     color: #fff;
     font-size: 12px;
     font-weight: 800;
